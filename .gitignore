@@ -1,0 +1,82 @@
+# --- Dependencies and build output --------------------------------------------------------------
+node_modules/
+dist/
+target/
+src-tauri/gen/
+coverage/
+playwright-report/
+test-results/
+
+# --- Logs and scratch ---------------------------------------------------------------------------
+logs/
+scratch/
+*.log
+*.tmp
+*.bak
+*.db
+*.sqlite*
+
+# --- Environment and secrets --------------------------------------------------------------------
+# Secrets live in the OS credential store, never in files. A debug build may read ORBIT_* variables from
+# .env.local; copy .env.example to .env.local for that.
+.env*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+updater.key*
+updater-key-password*
+.orbit-os-signing/
+
+# --- Release artifacts --------------------------------------------------------------------------
+*.exe
+*.msi
+*.deb
+*.rpm
+*.AppImage
+*.sig
+*.zip
+*.tar.gz
+*.7z
+SHA256SUMS*
+latest.json
+
+# --- Editors, agents and operating system files -------------------------------------------------
+.claude/
+.agent/
+.agents/
+.internal/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# --- Maintainers' working files (kept on disk, not published) -----------------------------------
+# Notes and plans for the maintainers and their coding agents.
+/HANDOFF.md
+/ANALYSIS.md
+/AGENTS.md
+/CLAUDE.md
+/PLAN.md
+# Design iteration notes and studies. The public design documents are art-direction.md, connections.md,
+# a11y-audit.md and screen-reader-checklist.md.
+/docs/design/handoff.md
+/docs/design/pixelperch-spec.md
+/docs/design/ui3b-options.md
+/docs/design/ui5-audit.md
+/docs/design/ui5-critique.md
+/docs/design/ui5-direction.md
+/docs/design/ui6-options.md
+/docs/design/ui6-textfit-findings.md
+/docs/design/ui7b-options.md
+/docs/spike/
+/docs/review/m9-review-brief.md
+# Hundreds of iteration screenshots. A curated set lives in docs/screenshots/.
+/docs/design/screens/
+# Generators for those mockups.
+/scripts/ui*-mockups.mjs
+# The first version of the app, kept in the v1-final tag.
+/legacy/

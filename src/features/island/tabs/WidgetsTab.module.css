@@ -1,0 +1,127 @@
+/* Widgets tab: tokens only, 8pt grid, no blur, no mask. */
+
+.panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--space-2) var(--size-list-fade);
+  scroll-padding-bottom: var(--size-list-fade);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.heading {
+  margin: 0;
+  padding: 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+}
+
+.hint {
+  margin: 0;
+  padding: 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.row {
+  min-height: var(--size-control-md);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rowIcon {
+  flex: none;
+  color: var(--color-orbit-day-text);
+  display: inline-flex;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rowTitle,
+.rowSub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.rowSub {
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.value {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  height: var(--space-hair);
+  border-radius: var(--radius-full);
+  background: var(--color-select);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-orbit-day);
+}
+
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  .barFill {
+    background: Highlight;
+  }
+}

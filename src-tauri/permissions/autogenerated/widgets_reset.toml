@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-widgets-reset"
+description = "Enables the widgets_reset command without any pre-configured scope."
+commands.allow = ["widgets_reset"]
+
+[[permission]]
+identifier = "deny-widgets-reset"
+description = "Denies the widgets_reset command without any pre-configured scope."
+commands.deny = ["widgets_reset"]

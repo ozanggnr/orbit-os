@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-google-data"
+description = "Enables the google_data command without any pre-configured scope."
+commands.allow = ["google_data"]
+
+[[permission]]
+identifier = "deny-google-data"
+description = "Denies the google_data command without any pre-configured scope."
+commands.deny = ["google_data"]

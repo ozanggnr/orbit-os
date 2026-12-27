@@ -1,0 +1,107 @@
+[package]
+name = "orbit-os"
+version = "0.1.0"
+description = "Orbit OS desktop shell"
+edition = "2021"
+# specta-typescript 0.0.16 needs 1.95; keep in step with MIN_RUST in scripts/check-prereqs.mjs.
+rust-version = "1.95"
+publish = false
+
+[lib]
+name = "orbit_os_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+async-trait = "0.1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# specta is pre-release: exact pins, upgrade all three together.
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "=0.0.16"
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+thiserror = "2"
+# Only for provider timeouts, loopback OAuth listener, and blocking work off async threads.
+tokio = { version = "1", features = ["rt", "time", "net", "io-util", "sync"] }
+png = "0.18"
+# Minimal HTTPS client (rustls + ring, no default features) and PKCE/URL/time primitives for M9.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "form", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11"
+semver = "1"
+minisign-verify = "0.3"
+base64 = "0.23"
+getrandom = "0.4"
+url = "2.5"
+time = { version = "0.3", features = ["parsing", "formatting"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
+
+# Win32 calls live in src/shell/win32.rs and src/platform/windows only. `windows` and `webview2-com` must stay at the versions that tauri uses.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Foundation",
+    "Foundation_Collections",
+    "Data_Xml_Dom",
+    "UI_Notifications",
+    "Graphics_Imaging",
+    "Media_Control",
+    "Storage_Streams",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_System_Shutdown",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
+# Already in the tree through the clipboard and hotkey crates; the features add the input shape and RandR.
+x11rb = { version = "0.13", features = ["shape", "randr"] }
+raw-window-handle = "0.6"
+# Already in the tree through the keyring crate; used for the logind lock and sleep signals.
+zbus = "4"
+# The toolkit tao already uses; realizing a hidden window needs its widget trait.
+gtk = "0.19"
+
+[dev-dependencies]
+# Builds the gzip-bomb fixture for the calendar feed fetcher; already in the tree through reqwest.
+flate2 = "1"
+tauri = { version = "2.13", features = ["test"] }
+tempfile = "3"
+
+# Own workspace root: this crate is the only member for now.
+[workspace]
+resolver = "2"
+
+# `clippy.toml` lists the direct file, process and network calls. They are refused under
+# `src/providers/` only (its `mod.rs` denies them); the shell, store and adapters need them.
+[lints.clippy]
+disallowed_methods = "allow"
+disallowed_types = "allow"

@@ -1,0 +1,23 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "dock",
+  "description": "Least-privilege capability for the Option A bottom dock window (ADR-0024, ADR-0026): only the exact commands and events the dock uses.",
+  "windows": ["dock"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-settings-get",
+    "allow-icon-get",
+    "allow-dock-snapshot",
+    "allow-dock-focus-window",
+    "allow-dock-close-window",
+    "allow-dock-close-app",
+    "allow-dock-launch",
+    "allow-dock-pin",
+    "allow-dock-unpin",
+    "allow-dock-reorder",
+    "allow-dock-set-interaction",
+    "allow-dock-focus-input",
+    "allow-dock-blur-input"
+  ]
+}

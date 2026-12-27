@@ -1,0 +1,24 @@
+name: Feature request
+description: An idea for something Orbit OS could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Orbit OS to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+  - type: markdown
+    attributes:
+      value: Orbit OS has no telemetry and does not call services you have not set up yourself. Ideas that need either are unlikely to fit.

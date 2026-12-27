@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-island-expand"
+description = "Enables the island_expand command without any pre-configured scope."
+commands.allow = ["island_expand"]
+
+[[permission]]
+identifier = "deny-island-expand"
+description = "Denies the island_expand command without any pre-configured scope."
+commands.deny = ["island_expand"]

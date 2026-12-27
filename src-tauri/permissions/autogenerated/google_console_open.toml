@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-google-console-open"
+description = "Enables the google_console_open command without any pre-configured scope."
+commands.allow = ["google_console_open"]
+
+[[permission]]
+identifier = "deny-google-console-open"
+description = "Denies the google_console_open command without any pre-configured scope."
+commands.deny = ["google_console_open"]

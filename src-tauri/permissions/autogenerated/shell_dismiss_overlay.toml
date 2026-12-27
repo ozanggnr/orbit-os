@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-dismiss-overlay"
+description = "Enables the shell_dismiss_overlay command without any pre-configured scope."
+commands.allow = ["shell_dismiss_overlay"]
+
+[[permission]]
+identifier = "deny-shell-dismiss-overlay"
+description = "Denies the shell_dismiss_overlay command without any pre-configured scope."
+commands.deny = ["shell_dismiss_overlay"]

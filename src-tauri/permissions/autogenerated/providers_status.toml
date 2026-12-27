@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-providers-status"
+description = "Enables the providers_status command without any pre-configured scope."
+commands.allow = ["providers_status"]
+
+[[permission]]
+identifier = "deny-providers-status"
+description = "Denies the providers_status command without any pre-configured scope."
+commands.deny = ["providers_status"]

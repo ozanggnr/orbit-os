@@ -1,0 +1,501 @@
+/* Bottom dock surface (UI-5 visual system v2): tokens only, 8pt grid, balanced execution. */
+
+.surface {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: var(--space-1);
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.surface[data-dock-state='hidden'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.thinHint {
+  width: 128px;
+  height: var(--space-hair);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  border: 1px solid var(--color-material-border);
+  box-shadow: var(--elevation-1);
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+
+.thinHint:hover {
+  background: var(--color-select-edge);
+  transform: scaleX(1.08);
+}
+
+.thinHint:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dockWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.dockBar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-hair);
+  min-height: var(--space-6);
+  padding: var(--space-hair) var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-material-border);
+  box-shadow: var(--elevation-hairline), var(--elevation-2);
+  border-radius: var(--radius-xl);
+  max-width: 100%;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard),
+    padding-top var(--duration-fast) var(--ease-standard);
+}
+
+.dockBar[data-scrollable='true'] {
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+}
+
+.dockBar[data-scrollable='true']::-webkit-scrollbar {
+  display: none;
+}
+
+.itemSlot {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.itemBtn {
+  position: relative;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  padding: var(--space-hair);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.itemBtn:hover {
+  background: var(--color-hover);
+}
+
+.itemBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.itemBtn[data-active='true'] {
+  background: var(--color-select);
+  border-color: var(--color-border-strong);
+}
+
+.itemBtn[data-dragging='true'] {
+  opacity: 0.45;
+}
+
+.itemBtn[data-drop-target='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.itemIcon {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.monogram,
+.miniMonogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  pointer-events: none;
+  user-select: none;
+  border: 1px solid var(--color-border);
+}
+
+.monogram::after,
+.miniMonogram::after {
+  content: attr(data-letters);
+}
+
+.monogram {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border-radius: var(--radius-sm);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.miniMonogram {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.monogram[data-tone='favorites'],
+.miniMonogram[data-tone='favorites'] {
+  background: var(--color-orbit-favorites-subtle);
+  color: var(--color-orbit-favorites-text);
+}
+
+.monogram[data-tone='frequent'],
+.miniMonogram[data-tone='frequent'] {
+  background: var(--color-orbit-frequent-subtle);
+  color: var(--color-orbit-frequent-text);
+}
+
+.monogram[data-tone='day'],
+.miniMonogram[data-tone='day'] {
+  background: var(--color-orbit-day-subtle);
+  color: var(--color-orbit-day-text);
+}
+
+.monogram[data-tone='now'],
+.miniMonogram[data-tone='now'] {
+  background: var(--color-orbit-now-subtle);
+  color: var(--color-orbit-now-text);
+}
+
+.monogram[data-tone='projects'],
+.miniMonogram[data-tone='projects'] {
+  background: var(--color-orbit-projects-subtle);
+  color: var(--color-orbit-projects-text);
+}
+
+.indicator {
+  width: var(--space-hair);
+  height: var(--space-hair);
+  margin-top: 2px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  transition:
+    width var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+
+.indicator[data-running='true'] {
+  width: var(--space-1);
+  background: var(--color-text-muted);
+}
+
+.indicator[data-active='true'] {
+  width: var(--space-2);
+  background: var(--color-success);
+}
+
+.separator {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: var(--space-3);
+  margin: 0 var(--space-hair);
+  background: var(--color-border);
+}
+
+.battery {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+
+.battery[data-charging='true'] {
+  color: var(--color-success);
+}
+
+.emptyBox {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.emptyTitle {
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+}
+
+.emptyHint {
+  padding-left: var(--space-1);
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+/* Shared floating popover surface for window-list card and context menu (P1-17). */
+.cardPopover,
+.contextMenu {
+  position: fixed;
+  bottom: var(--space-10);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-material-border);
+  box-shadow: var(--elevation-hairline), var(--elevation-2);
+  border-radius: var(--radius-lg);
+}
+
+.cardPopover {
+  width: 264px;
+  max-height: 160px;
+  z-index: var(--z-panel);
+  overflow: hidden;
+}
+
+.contextMenu {
+  min-width: var(--size-popover-min);
+  z-index: var(--z-menu);
+}
+
+.popoverHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-hair) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.popoverTitle {
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-text-muted);
+}
+
+.cardList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.windowRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-hair);
+  min-height: var(--size-control-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  padding-right: var(--space-hair);
+  transition: background var(--duration-instant) var(--ease-standard);
+}
+
+.windowRow:hover {
+  background: var(--color-hover);
+}
+
+.windowRow[data-active='true'] {
+  background: var(--color-select);
+  border-color: var(--color-border);
+  box-shadow: inset 2px 0 0 var(--color-select-edge);
+}
+
+.windowFocusBtn {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.windowFocusBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.windowMiniIcon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  object-fit: contain;
+}
+
+.windowTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.windowCloseBtn {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--duration-instant) var(--ease-standard),
+    color var(--duration-instant) var(--ease-standard);
+}
+
+.windowCloseBtn:hover {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.windowCloseBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.menuItem {
+  width: 100%;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-instant) var(--ease-standard);
+}
+
+.menuItem:hover {
+  background: var(--color-hover);
+}
+
+.menuItem:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.menuItem[data-tone='danger'] {
+  color: var(--color-danger);
+}
+
+.menuItem[data-tone='danger']:hover {
+  background: var(--color-danger-subtle);
+}
+
+:root[data-motion='reduced'] .dockBar,
+:root[data-motion='reduced'] .itemBtn,
+:root[data-motion='reduced'] .indicator,
+:root[data-motion='reduced'] .thinHint,
+:root[data-motion='reduced'] .windowRow,
+:root[data-motion='reduced'] .windowCloseBtn,
+:root[data-motion='reduced'] .menuItem {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dockBar,
+  .itemBtn,
+  .indicator,
+  .thinHint,
+  .windowRow,
+  .windowCloseBtn,
+  .menuItem {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+}
+
+@media (forced-colors: active) {
+  .dockBar,
+  .cardPopover,
+  .contextMenu,
+  .itemBtn[data-active='true'] {
+    border-color: Highlight;
+  }
+}

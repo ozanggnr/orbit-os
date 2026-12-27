@@ -1,0 +1,375 @@
+/* Tasks tab (UI-7b). Tokens only: 8pt grid, 32px controls (24px minimum), 11px type floor, no blur, no mask. */
+
+.body {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow: hidden;
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.toolbar,
+.addBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.addBar {
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.sourceNote {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-muted);
+}
+
+.customRow {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.fieldError {
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-danger);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.select,
+.reminderSelect,
+.textInput,
+.dateInput {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  min-width: 0;
+}
+
+.reminderSelect {
+  flex: none;
+  max-width: calc(var(--size-popover-min) - var(--space-4));
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-1);
+}
+
+.reminderSelect[data-set='true'] {
+  border-color: var(--color-select-edge);
+  background: var(--color-select);
+}
+
+.select {
+  flex: 0 1 auto;
+  max-width: calc(var(--size-popover-min) + var(--space-8));
+}
+
+.textInput {
+  flex: 1;
+}
+
+.dateInput {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.textInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.select:focus-visible,
+.reminderSelect:focus-visible,
+.textInput:focus-visible,
+.dateInput:focus-visible,
+.toggleBtn:focus-visible,
+.addBtn:focus-visible,
+.iconBtn:focus-visible,
+.linkBtn:focus-visible,
+.check:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.toggleBtn,
+.addBtn {
+  flex: none;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  cursor: pointer;
+}
+
+.toggleBtn:hover {
+  background: var(--color-overlay);
+  border-color: var(--color-border-strong);
+}
+
+/* The pressed state is a border and a fill, not colour alone. */
+.toggleBtn[aria-pressed='true'] {
+  background: var(--color-select);
+  border-color: var(--color-select-edge);
+}
+
+.addBtn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.addBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--size-list-fade);
+  scroll-padding-bottom: var(--size-list-fade);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-hair) 0 var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.row:hover {
+  background: var(--color-select);
+}
+
+.checkLabel {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-control-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.check {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  accent-color: var(--color-accent);
+}
+
+.title {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Done is a strike-through as well as a quieter colour. */
+.title[data-done='true'] {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.chip {
+  flex: none;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  background: var(--color-orbit-day-subtle);
+  color: var(--color-orbit-day-text);
+  white-space: nowrap;
+}
+
+.chip[data-tone='overdue'] {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.chip[data-tone='now'] {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.row[data-due-now='true'] {
+  background: var(--color-select);
+}
+
+.iconBtn {
+  flex: none;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-hair) var(--space-1) 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.note,
+.problem,
+.undoBar {
+  margin: 0;
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-md);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-secondary);
+}
+
+.problem {
+  border: 1px solid var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.undoBar {
+  justify-content: space-between;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-overlay);
+  color: var(--color-text);
+}
+
+.linkBtn {
+  min-height: var(--size-icon-lg);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  background: var(--color-overlay);
+  border-color: var(--color-border-strong);
+}
+
+.empty {
+  flex: 1;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-hair);
+  color: var(--color-text-secondary);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-muted);
+}
+
+@media (forced-colors: active) {
+  .chip[data-tone='now'] {
+    border: 2px solid Highlight;
+  }
+
+  .reminderSelect[data-set='true'] {
+    border-color: Highlight;
+    border-width: 2px;
+  }
+
+  .toggleBtn[aria-pressed='true'] {
+    border-color: Highlight;
+    border-width: 2px;
+  }
+
+  .chip,
+  .problem,
+  .undoBar {
+    border: 1px solid CanvasText;
+  }
+}

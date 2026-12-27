@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-feed-remove"
+description = "Enables the feed_remove command without any pre-configured scope."
+commands.allow = ["feed_remove"]
+
+[[permission]]
+identifier = "deny-feed-remove"
+description = "Denies the feed_remove command without any pre-configured scope."
+commands.deny = ["feed_remove"]

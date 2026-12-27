@@ -1,0 +1,321 @@
+/* UI-3 top island shell: tokens only, 8pt grid, transform-animated inside pre-sized transparent window. */
+
+.surface {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.pillBtn {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--space-4);
+  min-width: 152px;
+  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-material-border);
+  box-shadow: var(--elevation-hairline), var(--elevation-2);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    min-width var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+/* The island window is transparent, so a ring drawn outside the pill sits on whatever the desktop shows.
+   Drawing it inside keeps it against the pill's own surface, which the token pairs guarantee at 3:1. */
+.pillBtn:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.pillBtn[data-state='collapsed'] {
+  min-width: 200px;
+}
+
+/* A reminder is due: a heavier edge and a text badge, so the state never rests on colour alone. */
+.pillBtn[data-alert='true'] {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.pillAlert {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pillBtn[data-state='thin'] {
+  transform: translateX(-50%) scale(0.78, 0.2);
+  color: transparent;
+}
+
+.pillBtn[data-state='expanded'],
+.pillBtn[data-state='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pillClock {
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+/* The app in front replaces the date, so the collapsed pill keeps its width. The name clips with an ellipsis. */
+.pillApp {
+  min-width: 0;
+  max-width: calc(var(--space-8) + var(--space-4));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.pillAppIcon {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+}
+
+.pillAppName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pillDate {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.expandedCard {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 560px;
+  height: 256px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-material-border);
+  box-shadow: var(--elevation-hairline), var(--elevation-2);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transform-origin: top center;
+  transform: translateX(-50%) scale(0.36, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.expandedCard[data-open='true'] {
+  transform: translateX(-50%) scale(1, 1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.tabHeader {
+  flex: none;
+  height: var(--space-5);
+  padding: 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabList {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+}
+
+.tabBtn {
+  position: relative;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tabLabel {
+  max-width: var(--size-popover-min);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.tabBtn[aria-selected='true'] {
+  background: var(--color-select);
+  color: var(--color-text);
+}
+
+/* Active tab indicator: a 2px underline that grows in from the center. */
+.tabDot {
+  position: absolute;
+  right: var(--space-1);
+  bottom: 0;
+  left: var(--space-1);
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-select-edge);
+  animation: tabIndicatorIn var(--duration-base) var(--ease-decelerate);
+}
+
+@keyframes tabIndicatorIn {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.headerRight {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.closeBtn {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.tabPanel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-1);
+}
+
+/* Static bottom fade overlay on scrollable list tabs (not Notes) without a mask-image GPU layer. */
+.tabPanel[data-scrollable='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--size-list-fade);
+  background: linear-gradient(to bottom, transparent, var(--color-surface));
+  pointer-events: none;
+}
+
+.loadingBox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-muted);
+}
+
+:root[data-motion='reduced'] .pillBtn,
+:root[data-motion='reduced'] .expandedCard,
+:root[data-motion='reduced'] .tabBtn {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+:root[data-motion='reduced'] .tabDot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillBtn,
+  .expandedCard,
+  .tabBtn {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .tabDot {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pillBtn,
+  .expandedCard,
+  .tabBtn[aria-selected='true'] {
+    border-color: Highlight;
+  }
+
+  .pillAlert {
+    border: 1px solid CanvasText;
+  }
+}

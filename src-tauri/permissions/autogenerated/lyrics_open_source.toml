@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lyrics-open-source"
+description = "Enables the lyrics_open_source command without any pre-configured scope."
+commands.allow = ["lyrics_open_source"]
+
+[[permission]]
+identifier = "deny-lyrics-open-source"
+description = "Denies the lyrics_open_source command without any pre-configured scope."
+commands.deny = ["lyrics_open_source"]

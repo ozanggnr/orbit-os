@@ -1,0 +1,38 @@
+.panel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-hairline);
+}
+
+.panel[data-material='glass'] {
+  background: var(--color-material-fill);
+}
+
+/* The one blurred layer per view. A native window material (M6) sets data-material='native' on the root and drops this. */
+.panel[data-blur='true'] {
+  backdrop-filter: blur(var(--material-blur));
+}
+
+.panel[data-elevation='1'] {
+  box-shadow: var(--elevation-1), var(--elevation-hairline);
+}
+
+.panel[data-elevation='2'] {
+  box-shadow: var(--elevation-2), var(--elevation-hairline);
+}
+
+.panel[data-elevation='3'] {
+  box-shadow: var(--elevation-3), var(--elevation-hairline);
+}
+
+.panel[data-padded='true'] {
+  padding: var(--space-3);
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}

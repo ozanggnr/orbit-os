@@ -1,0 +1,415 @@
+/* Calendar tab (UI-7b). Layout A: the month grid (7 x 32px columns) on the left, the day panel on the right.
+   Tokens only: 8pt grid, 24px minimum targets, 11px type floor, no blur and no mask. */
+
+.body {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-hair);
+  overflow: hidden;
+}
+
+.left {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.right {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.monthBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-hair);
+  height: var(--size-icon-lg);
+}
+
+.monthTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navBtn,
+.todayBtn,
+.bannerBtn,
+.joinBtn {
+  flex: none;
+  min-width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.navBtn:hover,
+.todayBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.todayBtn,
+.bannerBtn,
+.joinBtn {
+  padding: 0 var(--space-1);
+  border-color: var(--color-border);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  gap: var(--space-hair);
+}
+
+.joinBtn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.navBtn:focus-visible,
+.todayBtn:focus-visible,
+.bannerBtn:focus-visible,
+.joinBtn:focus-visible,
+.day:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---- the grid ---------------------------------------------------------------------------------------------- */
+
+.grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.weekdays,
+.week {
+  display: flex;
+}
+
+.weekday,
+.weekNumberHead,
+.weekNumber {
+  width: var(--size-control-sm);
+  flex: none;
+  text-align: center;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+
+.weekNumber,
+.weekNumberHead {
+  width: var(--space-3);
+  font-family: var(--font-mono);
+}
+
+.weekNumber {
+  align-self: center;
+}
+
+.cell {
+  width: var(--size-control-sm);
+  /* 24px meets the minimum target floor while letting all six week rows (6 x 24 = 144px) plus header fit
+     inside the 256 DIP expanded island with zero clipping at any zoom (FIX-1). */
+  height: var(--size-icon-lg);
+  flex: none;
+}
+
+.day {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.day:hover {
+  background: var(--color-hover);
+}
+
+/* Days of the neighbouring months and past days are quieter, within the contrast the muted text token keeps. */
+.day[data-outside='true'],
+.day[data-past='true'] {
+  color: var(--color-text-muted);
+}
+
+/* Today is an outline and the selected day is a fill and an edge, so neither depends on colour alone. */
+.day[data-today='true'] {
+  border-color: var(--color-border-strong);
+  font-weight: var(--weight-medium);
+}
+
+.day[data-selected='true'] {
+  background: var(--color-select);
+  box-shadow: inset 0 0 0 1px var(--color-select-edge);
+  color: var(--color-text);
+}
+
+.dayNumber {
+  line-height: var(--type-footnote-size);
+}
+
+.markers {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  height: var(--space-1);
+}
+
+/* Events are filled dots and due tasks are rings, so the two differ by shape and not by colour alone. */
+.dot {
+  box-sizing: border-box;
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-text-secondary);
+}
+
+.dot[data-kind='task'] {
+  background: transparent;
+  border: 2px solid var(--color-orbit-day-text);
+}
+
+/* ---- the day panel ----------------------------------------------------------------------------------------- */
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  height: var(--size-icon-lg);
+}
+
+.panelTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panelScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--size-list-fade);
+  scroll-padding-bottom: var(--size-list-fade);
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.item:hover {
+  background: var(--color-select);
+}
+
+.item[data-now='true'] {
+  background: var(--color-select);
+  box-shadow: inset 2px 0 0 var(--color-orbit-day-text);
+}
+
+.itemIcon {
+  flex: none;
+  display: inline-flex;
+  color: var(--color-orbit-day-text);
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.itemTitle {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.itemTitle[data-declined='true'],
+.itemTitle[data-done='true'] {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.itemSub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.source {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  flex: none;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-orbit-day-subtle);
+  color: var(--color-orbit-day-text);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.subHeading {
+  padding: 0 var(--space-1);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-warning);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.banner[data-tone='danger'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+.quiet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  padding: var(--space-1);
+}
+
+.quietTitle {
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--color-text);
+}
+
+.quietHint {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- forced colours: shapes, outlines and counts stand in for fills ------------------------------------------- */
+
+@media (forced-colors: active) {
+  .day[data-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .day[data-today='true'] {
+    border-color: CanvasText;
+  }
+
+  .dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  /* A filled dot and a ring stay different shapes: the ring keeps no fill. */
+  .dot[data-kind='task'] {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .banner {
+    border-color: CanvasText;
+  }
+}

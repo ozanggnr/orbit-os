@@ -1,0 +1,41 @@
+export { createPrng, fbm2d, valueNoise2d } from './prng';
+export {
+  CURSOR_RADIUS_PX,
+  DEFAULT_GALAXY_SEED,
+  DEFAULT_STAR_COUNT,
+  IDLE_DECAY_SEC,
+  MAX_STAR_DISPLACE_PX,
+  PARALLAX_FAR_PX,
+  PARALLAX_MID_PX,
+  PARALLAX_STARS_PX,
+  RIPPLE_DURATION_SEC,
+  RIPPLE_MAX_RADIUS_PX,
+  clearGalaxyPointer,
+  createGalaxyState,
+  resetGalaxyEffects,
+  resizeGalaxy,
+  setGalaxyPointer,
+  starTierMultiplier,
+  stepGalaxy,
+  triggerGalaxyRipple,
+} from './sim';
+export {
+  CORE_PX,
+  CURSOR_TEX_PX,
+  MAX_GALAXY_TEXTURE_BYTES,
+  NEBULA_H,
+  NEBULA_W,
+  RIPPLE_TEX_PX,
+  STAR_TEX_PX,
+  buildCursorLightCanvas,
+  buildFallbackBackdropCanvas,
+  buildFarNebulaCanvas,
+  buildGalaxyCoreCanvas,
+  buildMidDustCanvas,
+  buildRippleRingCanvas,
+  buildStarCanvases,
+  buildStaticStarsCanvas,
+  estimateGalaxyTextureBytes,
+} from './textures';
+export type { GalaxyThemeColors } from './textures';
+export type { GalaxyCursor, GalaxyRipple, GalaxyStar, GalaxyState, GalaxyStepInput, StarTier } from './types';

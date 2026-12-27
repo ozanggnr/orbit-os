@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-todos-set-reminder"
+description = "Enables the todos_set_reminder command without any pre-configured scope."
+commands.allow = ["todos_set_reminder"]
+
+[[permission]]
+identifier = "deny-todos-set-reminder"
+description = "Denies the todos_set_reminder command without any pre-configured scope."
+commands.deny = ["todos_set_reminder"]

@@ -1,0 +1,199 @@
+/* Lyrics area of the Music tab: tokens only, 8pt grid, 32 px targets, no blur, no mask. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.region {
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+
+.region:focus-visible,
+.plainList:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Three lines. The height of previous + current + next is reserved so loading and the first line do not shift the card. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  min-height: calc(var(--type-footnote-line) * 2 + var(--type-body-line) * 2 + var(--space-1));
+  justify-content: center;
+}
+
+.lines p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dim {
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The current line wraps to two lines; a third is cut with an ellipsis as the last resort. */
+.current {
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--weight-semibold);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: calc(var(--type-body-line) * 2);
+  overflow: hidden;
+  animation: lyricIn var(--duration-lyric) var(--ease-standard);
+}
+
+@keyframes lyricIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-hair));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.message {
+  color: var(--color-text-secondary);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.plain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.plainList {
+  min-height: calc(var(--space-6) + var(--space-2));
+  max-height: calc(var(--space-6) + var(--space-2));
+  overflow-y: auto;
+  padding: var(--space-hair);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.offset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+}
+
+.offsetText {
+  min-width: var(--space-10);
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.textBtn,
+.iconBtn,
+.link {
+  min-height: var(--size-control-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.textBtn {
+  padding: 0 var(--space-1);
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+
+.iconBtn {
+  width: var(--size-control-sm);
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+.link {
+  margin-left: auto;
+  padding: 0 var(--space-hair);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+
+.textBtn:hover,
+.iconBtn:hover {
+  background: var(--color-hover);
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+.textBtn:focus-visible,
+.iconBtn:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+:root[data-motion='reduced'] .current {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .textBtn {
+    border-color: ButtonText;
+  }
+
+  .dim,
+  .message,
+  .note,
+  .offsetText,
+  .link {
+    color: CanvasText;
+  }
+}

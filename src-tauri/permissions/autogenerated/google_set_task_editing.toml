@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-google-set-task-editing"
+description = "Enables the google_set_task_editing command without any pre-configured scope."
+commands.allow = ["google_set_task_editing"]
+
+[[permission]]
+identifier = "deny-google-set-task-editing"
+description = "Denies the google_set_task_editing command without any pre-configured scope."
+commands.deny = ["google_set_task_editing"]

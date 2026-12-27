@@ -1,0 +1,103 @@
+{
+  "planets": [
+    {
+      "id": "apps:plain",
+      "providerId": "apps",
+      "orbit": "tools",
+      "title": "plain",
+      "subtitle": null,
+      "icon": {
+        "kind": "glyph",
+        "id": "circle"
+      },
+      "weight": 0.0,
+      "urgency": "none",
+      "badge": null,
+      "primaryAction": "open",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "id": "apps:pinned",
+      "providerId": "apps",
+      "orbit": "tools",
+      "title": "pinned",
+      "subtitle": "Editor",
+      "icon": {
+        "kind": "app",
+        "id": "code"
+      },
+      "weight": 0.75,
+      "urgency": "soon",
+      "badge": 3,
+      "primaryAction": "open",
+      "startsAt": 1700000000000.0,
+      "endsAt": 1700003600000.0
+    },
+    {
+      "id": "apps:hidden",
+      "providerId": "apps",
+      "orbit": "tools",
+      "title": "hidden",
+      "subtitle": null,
+      "icon": {
+        "kind": "image",
+        "id": "cover"
+      },
+      "weight": 1.0,
+      "urgency": "now",
+      "badge": "new",
+      "primaryAction": "open",
+      "startsAt": null,
+      "endsAt": null
+    },
+    {
+      "id": "apps:moved",
+      "providerId": "apps",
+      "orbit": "tools",
+      "title": "moved",
+      "subtitle": null,
+      "icon": {
+        "kind": "glyph",
+        "id": "circle"
+      },
+      "weight": 0.0,
+      "urgency": "none",
+      "badge": null,
+      "primaryAction": "open",
+      "startsAt": null,
+      "endsAt": null
+    }
+  ],
+  "pins": [
+    {
+      "planetId": "apps:hidden",
+      "orbit": "tools",
+      "slot": null,
+      "hidden": true
+    },
+    {
+      "planetId": "apps:moved",
+      "orbit": "projects",
+      "slot": 4,
+      "hidden": false
+    },
+    {
+      "planetId": "apps:pinned",
+      "orbit": "tools",
+      "slot": 10,
+      "hidden": false
+    }
+  ],
+  "orbitApps": {
+    "favorites": [
+      "apps:pinned"
+    ],
+    "frequent": [
+      "apps:plain"
+    ],
+    "newlyAdded": [
+      "apps:plain"
+    ]
+  }
+}

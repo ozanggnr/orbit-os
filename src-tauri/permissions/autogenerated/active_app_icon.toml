@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-active-app-icon"
+description = "Enables the active_app_icon command without any pre-configured scope."
+commands.allow = ["active_app_icon"]
+
+[[permission]]
+identifier = "deny-active-app-icon"
+description = "Denies the active_app_icon command without any pre-configured scope."
+commands.deny = ["active_app_icon"]

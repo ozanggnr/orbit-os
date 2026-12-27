@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dock-close-window"
+description = "Enables the dock_close_window command without any pre-configured scope."
+commands.allow = ["dock_close_window"]
+
+[[permission]]
+identifier = "deny-dock-close-window"
+description = "Denies the dock_close_window command without any pre-configured scope."
+commands.deny = ["dock_close_window"]
