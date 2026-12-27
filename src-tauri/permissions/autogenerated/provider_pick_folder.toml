@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-provider-pick-folder"
+description = "Enables the provider_pick_folder command without any pre-configured scope."
+commands.allow = ["provider_pick_folder"]
+
+[[permission]]
+identifier = "deny-provider-pick-folder"
+description = "Denies the provider_pick_folder command without any pre-configured scope."
+commands.deny = ["provider_pick_folder"]

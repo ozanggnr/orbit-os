@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-todos-toggle"
+description = "Enables the todos_toggle command without any pre-configured scope."
+commands.allow = ["todos_toggle"]
+
+[[permission]]
+identifier = "deny-todos-toggle"
+description = "Denies the todos_toggle command without any pre-configured scope."
+commands.deny = ["todos_toggle"]

@@ -1,0 +1,17 @@
+# cargo-audit configuration for the src-tauri workspace.
+# Keep this list minimal: ignore specific advisory IDs only, never warning classes wholesale,
+# and mirror every ignore with matching rationale in src-tauri/deny.toml.
+
+[advisories]
+ignore = [
+  # RUSTSEC-2026-0724 (medium 5.5, published 2026-12-26): zbus <6.9.0 drops its D-Bus connection on a
+  # message with an unknown header field.
+  # - Windows builds contain zero zbus code (cargo tree --target x86_64-pc-windows-msvc is empty).
+  # - Linux-only local D-Bus denial of service; no remote vector and no privilege escalation.
+  # - Pulled by: tauri-plugin-single-instance 2.5.5 -> zbus 5.19.0 (user session bus only) and
+  #   orbit-os -> zbus 4.4.0 in src/shell/logind.rs (passive lock/sleep hints; falls back cleanly).
+  # - Remove when: tauri-plugin-single-instance 2.x (or next Tauri minor) adopts zbus >=6.9.0 and
+  #   src/shell/logind.rs moves off zbus 4.
+  # - Review by: 2027-03-27 (90 days from 2026-12-27).
+  "RUSTSEC-2026-0724",
+]

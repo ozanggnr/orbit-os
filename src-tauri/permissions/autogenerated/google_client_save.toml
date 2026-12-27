@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-google-client-save"
+description = "Enables the google_client_save command without any pre-configured scope."
+commands.allow = ["google_client_save"]
+
+[[permission]]
+identifier = "deny-google-client-save"
+description = "Denies the google_client_save command without any pre-configured scope."
+commands.deny = ["google_client_save"]

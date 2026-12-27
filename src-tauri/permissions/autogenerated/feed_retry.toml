@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-feed-retry"
+description = "Enables the feed_retry command without any pre-configured scope."
+commands.allow = ["feed_retry"]
+
+[[permission]]
+identifier = "deny-feed-retry"
+description = "Denies the feed_retry command without any pre-configured scope."
+commands.deny = ["feed_retry"]

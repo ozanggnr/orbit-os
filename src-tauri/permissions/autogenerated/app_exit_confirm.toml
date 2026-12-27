@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-exit-confirm"
+description = "Enables the app_exit_confirm command without any pre-configured scope."
+commands.allow = ["app_exit_confirm"]
+
+[[permission]]
+identifier = "deny-app-exit-confirm"
+description = "Denies the app_exit_confirm command without any pre-configured scope."
+commands.deny = ["app_exit_confirm"]

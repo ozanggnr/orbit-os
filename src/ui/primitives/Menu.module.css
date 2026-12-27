@@ -1,0 +1,75 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  min-width: var(--size-popover-min);
+  margin-top: var(--space-1);
+  padding: var(--space-hair);
+  border-radius: var(--radius-lg);
+  background: var(--color-overlay);
+  box-shadow: var(--elevation-2), var(--elevation-hairline);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item[data-danger='true'] {
+  color: var(--color-danger);
+}
+
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: var(--color-hover);
+}
+
+.item:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.item:active:not(:disabled) {
+  background: var(--color-pressed);
+}
+
+.item:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .popup {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The trigger of a menu that something else opens: out of view, out of the tab order. */
+.triggerHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

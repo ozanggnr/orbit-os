@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dock-focus-input"
+description = "Enables the dock_focus_input command without any pre-configured scope."
+commands.allow = ["dock_focus_input"]
+
+[[permission]]
+identifier = "deny-dock-focus-input"
+description = "Denies the dock_focus_input command without any pre-configured scope."
+commands.deny = ["dock_focus_input"]

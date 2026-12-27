@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lyrics-clear-cache"
+description = "Enables the lyrics_clear_cache command without any pre-configured scope."
+commands.allow = ["lyrics_clear_cache"]
+
+[[permission]]
+identifier = "deny-lyrics-clear-cache"
+description = "Denies the lyrics_clear_cache command without any pre-configured scope."
+commands.deny = ["lyrics_clear_cache"]

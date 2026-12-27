@@ -1,0 +1,51 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: var(--z-tooltip);
+  margin-bottom: var(--space-1);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  box-shadow: var(--elevation-2), var(--elevation-hairline);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  letter-spacing: var(--type-footnote-tracking);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    visibility var(--duration-fast) var(--ease-standard),
+    display var(--duration-fast) allow-discrete;
+}
+
+/* A closed tip takes no layout space, so a tip near the right edge never widens the page. */
+.tip:not([data-open='true']) {
+  display: none;
+}
+
+.tip[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@starting-style {
+  .tip[data-open='true'] {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .tip {
+    border: 1px solid CanvasText;
+  }
+}

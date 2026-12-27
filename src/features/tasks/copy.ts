@@ -1,0 +1,45 @@
+// Words the Tasks tab shows. One place, so that wording stays consistent and can be reviewed together.
+export const TASKS_COPY = {
+  listLabel: 'Task list',
+  localListName: 'On this PC',
+  addLabel: 'Add a task',
+  addPlaceholder: 'Add a task…',
+  addButton: 'Add',
+  reminderLabel: 'Reminder',
+  noReminder: 'No reminder',
+  pickTime: 'Pick date and time',
+  customTimeLabel: 'Reminder date and time',
+  pastTime: 'That time has passed. Pick a time in the future.',
+  emptyTime: 'Pick a date and time, or choose No reminder.',
+  sourceLabel: 'Task source',
+  sourceNote: 'Reminders work for tasks on this PC.',
+  dueNow: 'Due now',
+  doneAction: 'Done',
+  snoozeAction: 'Snooze 10 min',
+  remindersSet: (when: string): string => `Reminder set for ${when}.`,
+  dueAnnouncement: (count: number): string => (count === 1 ? '1 reminder is due.' : `${count} reminders are due.`),
+  showCompleted: 'Show completed',
+  hideCompleted: 'Hide completed',
+  completedHeading: 'Completed',
+  clearCompleted: 'Clear completed',
+  deleteAction: 'Delete task',
+  deleted: 'Task deleted.',
+  undo: 'Undo',
+  retry: 'Retry',
+  dismiss: 'Dismiss',
+  openConnections: 'Open Connections',
+  loadErrorTitle: 'Could not load your tasks',
+  loadErrorHint: 'Try loading this list again.',
+  loading: 'Loading tasks',
+  emptyTitle: 'No tasks yet',
+  emptyHint: 'Type above to add one. Add a reminder and it will tell you when the time comes.',
+  emptyGoogleTitle: 'Nothing in this list',
+  emptyGoogleHint: 'Tasks you add here appear in Google Tasks.',
+  readOnlyNote: 'Google Tasks is read only. Turn on Allow editing tasks in Settings > Connections to change it.',
+  listsUnavailable: 'Your Google lists could not be loaded.',
+} as const;
+
+/** The title of a row's buttons, so a screen reader hears which task they belong to. */
+export function taskActionLabel(action: string, title: string): string {
+  return `${action}: ${title}`;
+}

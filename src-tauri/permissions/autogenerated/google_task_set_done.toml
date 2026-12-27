@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-google-task-set-done"
+description = "Enables the google_task_set_done command without any pre-configured scope."
+commands.allow = ["google_task_set_done"]
+
+[[permission]]
+identifier = "deny-google-task-set-done"
+description = "Denies the google_task_set_done command without any pre-configured scope."
+commands.deny = ["google_task_set_done"]

@@ -1,0 +1,236 @@
+.page {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-2);
+}
+
+.card,
+.pickerCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--size-dialog-max);
+  background: var(--color-material-fill);
+  box-shadow: var(--elevation-2), var(--elevation-hairline);
+}
+
+.pickerCard {
+  max-width: var(--size-panel-max);
+}
+
+.cardHero {
+  gap: 0;
+  max-height: calc(100vh - var(--space-4));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  overflow-y: auto;
+  text-align: center;
+}
+
+.cardFooter {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Hub lens: a lit disc with a tick ring, echoing the orbit hub. Decorative, CSS only. */
+.lens {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle at 36% 30%, var(--color-raised), var(--color-surface) 68%, var(--color-canvas));
+  box-shadow: 0 0 var(--space-6) var(--color-accent-subtle), var(--elevation-hairline);
+}
+
+.lensTicks {
+  position: absolute;
+  inset: var(--space-hair);
+  border-radius: var(--radius-full);
+  background: repeating-conic-gradient(var(--color-border) 0 1deg, transparent 1deg 6deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--space-1)), black calc(100% - var(--space-1)));
+}
+
+.lensMark {
+  color: var(--color-accent-text);
+}
+
+.mark {
+  color: var(--color-accent-text);
+}
+
+.pickerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.stepMeta {
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-tracking);
+  font-weight: var(--weight-semibold);
+}
+
+.body {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  text-wrap: balance;
+}
+
+.disclosure {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  text-wrap: balance;
+}
+
+.appGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+  gap: var(--space-1);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: var(--space-hair);
+}
+
+.appTile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-hit);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-small-size);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-standard),
+    border-color var(--duration-instant) var(--ease-standard),
+    box-shadow var(--duration-instant) var(--ease-standard);
+}
+
+.appTile:hover {
+  background: var(--color-hover);
+}
+
+.appTile[data-selected='true'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-select);
+  box-shadow: inset 2px 0 0 var(--color-select-edge);
+}
+
+.appTile:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.appIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  color: var(--color-text-secondary);
+}
+
+.appTitle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-text);
+}
+
+.emptyNote {
+  grid-column: 1 / -1;
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-small-size);
+}
+
+.actions,
+.pickerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.pickerActions {
+  justify-content: space-between;
+}
+
+.calendarForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The first-run question: a short list, then two switches. */
+.summary {
+  margin: 0;
+  padding-left: var(--space-3);
+  text-align: left;
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: left;
+}

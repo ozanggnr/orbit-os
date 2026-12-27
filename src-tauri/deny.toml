@@ -1,0 +1,57 @@
+# cargo-deny policy for Orbit OS (SEC-1 / M10b). Run from src-tauri: `cargo deny check`.
+# Install once as a developer tool: `cargo install --locked cargo-deny`. It adds no project dependency.
+
+[graph]
+# The shipped targets. Linux-only crates are still checked because the crate must compile there.
+targets = [
+  "x86_64-pc-windows-msvc",
+  "x86_64-unknown-linux-gnu",
+]
+
+[advisories]
+# Known vulnerabilities and yanked crates fail the check.
+version = 2
+yanked = "deny"
+# Unmaintained notices are reported as warnings. The three zbus/zvariant ones come in only through the
+# Linux windowing/D-Bus stack of Tauri and cannot be replaced from this repo; revisit when Tauri updates.
+unmaintained = "workspace"
+# Mirror every ignore in src-tauri/.cargo/audit.toml. Keep specific IDs only, with a removal condition and review date.
+ignore = [
+  { id = "RUSTSEC-2026-0724", reason = "Linux-only D-Bus local DoS (Windows builds contain zero zbus code; no remote vector). Pulled by tauri-plugin-single-instance 2.5.5 (zbus 5.19.0, user session bus) and orbit-os logind.rs (zbus 4.4.0, passive lock/sleep hints with graceful fallback). Remove once zbus >=6.9.0 is reachable via Tauri/single-instance updates and logind.rs upgrades. Review by 2027-03-27." },
+]
+
+[licenses]
+version = 2
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "MPL-2.0",
+  "CC0-1.0",
+  "0BSD",
+  "BSL-1.0",
+  "OpenSSL",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.8
+
+# Orbit OS itself has no license field (it is not published).
+[licenses.private]
+ignore = true
+
+[bans]
+# Duplicate versions are common in a GUI dependency tree; they are reported, not failed.
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

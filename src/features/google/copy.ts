@@ -1,0 +1,178 @@
+// Centralized copy table for Google Accounts, Agenda, and Google Tasks UI (M9, ADR-0027, ADR-0028).
+// All user-facing strings live here so nothing exposes raw Google errors or untrusted details.
+import type { GoogleErrorKind } from '../../ipc/generated';
+
+export const GOOGLE_ERROR_COPY: Readonly<Record<GoogleErrorKind, string>> = {
+  accessDenied: 'Sign-in was cancelled in Google. No access was granted.',
+  timeout: 'Sign-in timed out before Google responded. Try connecting again.',
+  portInUse: 'Orbit OS could not open a local callback port. Try again in a moment.',
+  network: 'Could not reach Google. Showing saved data until you are back online.',
+  server: 'Google returned a temporary server error. Orbit OS will retry automatically.',
+  rateLimited: 'Google rate-limited requests for now. Orbit OS will wait before retrying.',
+  invalidGrant: 'Your Google session expired or was revoked. Reconnect to resume syncing.',
+  browserFailed: 'Orbit OS could not open your default browser to start sign-in.',
+  cancelled: 'Sign-in was cancelled.',
+  keychainUnavailable:
+    'No secure storage is available, so Google sign-in is off. Windows needs Credential Manager; Linux needs a Secret Service such as GNOME Keyring or KWallet.',
+  keychainCleanupFailed:
+    'Orbit OS removed your saved Google data, but your system credential store would not delete the sign-in. Try disconnecting again.',
+  invalidResponse: 'Google returned an unexpected response. Try again.',
+  invalidClient:
+    'Google does not recognise this client. Check that the client ID and secret belong to a Desktop app client, then save them again.',
+  apiNotEnabledCalendar:
+    'The Google Calendar API is switched off in your Google Cloud project. Enable it in the setup guide, wait a minute, then try again.',
+  apiNotEnabledTasks:
+    'The Google Tasks API is switched off in your Google Cloud project. Enable it in the setup guide, wait a minute, then try again.',
+};
+
+export const ACCOUNTS_COPY = {
+  heading: 'Connections',
+  googleTitle: 'Google (Calendar & Tasks)',
+  scopeNote:
+    'Orbit OS reads Google Calendar and Google Tasks. It never changes your calendar. It changes Google Tasks only if you turn on Allow editing tasks below.',
+  editTasksLabel: 'Allow editing tasks',
+  editTasksDescription:
+    'Lets Orbit OS add, change, complete and delete tasks in your Google Tasks. Google asks for your permission first. Off by default.',
+  editTasksNotGranted:
+    'Google did not allow task editing, so Orbit OS still only reads your tasks. Turn this on again and tick the Google Tasks box on the permission screen.',
+  readOnlyReconnectButton: 'Reconnect with read-only access',
+  readOnlyReconnectHint:
+    'Editing is off in Orbit OS, but Google still lists the broader permission. Reconnect to give Orbit OS read-only access again.',
+  notConfiguredTitle: 'Not set up',
+  notConfiguredHint:
+    'Google needs your own OAuth client. Follow the steps below, then paste the client ID and secret. Orbit OS works fine without it.',
+  disconnectedTitle: 'Not connected',
+  connectButton: 'Connect Google',
+  connectingStatus: 'Finish sign-in in your browser, then return to Orbit OS.',
+  cancelButton: 'Cancel',
+  connectedFallback: 'Connected',
+  refreshButton: 'Refresh now',
+  refreshingButton: 'Refreshing…',
+  disconnectButton: 'Disconnect',
+  disconnectConfirmTitle: 'Disconnect Google? Saved calendar and task data will be removed.',
+  disconnectConfirmButton: 'Confirm disconnect',
+  disconnectCancelButton: 'Keep connected',
+  reauthTitle: 'Reconnect needed',
+  reconnectButton: 'Reconnect Google',
+  retryButton: 'Try again',
+  retryDisconnectButton: 'Retry disconnect',
+  calendarsHeading: 'Calendars',
+  calendarsEmpty: 'No calendars found for this account.',
+  primaryBadge: 'Primary',
+  showDeclinedLabel: 'Show declined events',
+  staleBanner: 'Offline or out of date — showing cached data.',
+} as const;
+
+export const AGENDA_COPY = {
+  loadingLabel: 'Loading agenda',
+  errorTitle: 'Could not load your agenda',
+  errorHint: 'Try refreshing your Google Calendar events.',
+  disconnectedTitle: 'Add a calendar in Settings > Connections',
+  disconnectedHint: 'Connect Google or paste a calendar link to see today’s schedule here.',
+  connectingTitle: 'Waiting for Google sign-in',
+  connectingHint: 'Complete sign-in in your browser.',
+  reauthTitle: 'Google session expired',
+  reauthHint: 'Reconnect your account in Settings to resume updates.',
+  openSettingsButton: 'Open Connections',
+  noSourceTitle: 'Add a calendar',
+  noSourceHint: 'Orbit OS works without one. Add Google Calendar or a calendar link to see your day here.',
+  noSourceButton: 'Open Connections',
+  emptyConnectedTitle: 'Nothing scheduled',
+  emptyConnectedHint: 'No events in the next 14 days.',
+  refreshButton: 'Refresh',
+  staleHint: 'Offline — showing saved events',
+  joinAction: 'Join',
+  allDayLabel: 'All day',
+  nowBadge: 'Now',
+  groups: {
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    later: 'Later',
+  },
+} as const;
+
+export const GOOGLE_TASKS_COPY = {
+  sectionTitle: 'Google Tasks',
+  readOnlyBadge: 'Google',
+  openAction: 'Open in Google Tasks',
+  emptyLocalHint: 'Add a local task above, or connect Google Tasks in Settings.',
+} as const;
+
+export const CONNECTIONS_COPY = {
+  intro: 'Orbit OS works without any account. Add a calendar here if you want your day on the island.',
+  googleHeading: 'Google Calendar and Tasks',
+  feedsHeading: 'Calendar links',
+  feedsIntro: 'Paste the private iCal address of a calendar. Orbit OS only reads it. Up to 5 links.',
+  feedsEmptyTitle: 'No calendar links yet',
+  feedsEmptyHint: 'Google Calendar calls it the secret address in iCal format. Outlook calls it a published ICS link.',
+  guideToggleShow: 'Show setup steps',
+  guideToggleHide: 'Hide setup steps',
+  guideIntro: 'Google needs a client that you own. It stays in your Google project, so no one else can use it.',
+  guideSteps: [
+    { text: 'Create a Google Cloud project.', page: 'createProject', button: 'Open project page' },
+    { text: 'Turn on the Google Calendar API.', page: 'calendarApi', button: 'Open Calendar API' },
+    { text: 'Turn on the Google Tasks API.', page: 'tasksApi', button: 'Open Tasks API' },
+    { text: 'Under Branding, enter an app name and your email. Nothing else is needed.', page: 'branding', button: 'Open Branding' },
+    { text: 'Under Audience, choose External and keep it in Testing. Add your own Google account as a test user.', page: 'audience', button: 'Open Audience' },
+    { text: 'Under Clients, create a Desktop app client. Copy its client ID and secret into the fields below.', page: 'clients', button: 'Open Clients' },
+  ],
+  guideNote: 'You do not need to publish the app. In Testing mode Google asks you to sign in again every 7 days.',
+  clientIdLabel: 'Client ID',
+  clientIdHint: 'Ends in .apps.googleusercontent.com',
+  clientSecretLabel: 'Client secret',
+  clientSecretHint: 'Stored in the Windows credential store or your system keyring. It is never shown again.',
+  clientSecretSaved: 'A secret is saved. Paste a new one only to replace it.',
+  saveClient: 'Save client',
+  replaceClient: 'Replace client',
+  removeClient: 'Remove client',
+  testConnect: 'Test connect',
+  configuredTitle: 'Client saved. Not connected.',
+  reconnectTitle: 'Sign in again',
+  reconnectHint: 'Google signs you out every 7 days while the app is in Testing. Publishing is not required. Sign in again to continue.',
+  wrongClientHint: 'The saved sign-in was made with a different client. Sign in again with the current one.',
+  feedNameLabel: 'Name',
+  feedUrlLabel: 'Calendar address',
+  feedUrlHint: 'Starts with https:// or webcal://. It is private, so Orbit OS keeps it in the credential store.',
+  addFeed: 'Add calendar link',
+  adding: 'Adding…',
+  retry: 'Retry',
+  rename: 'Rename',
+  remove: 'Remove',
+  removeConfirm: 'Remove link',
+  keep: 'Keep',
+  saveName: 'Save name',
+  cancel: 'Cancel',
+  enabledSuffix: 'on',
+  refreshing: 'Updating…',
+  neverUpdated: 'Not read yet',
+  eventsCount: (n: number): string => (n === 1 ? '1 event' : `${n} events`),
+  removeAllHeading: 'Remove all connections',
+  removeAllHint: 'Signs out of Google and deletes the saved client, every calendar link and every Orbit OS entry in the credential store.',
+  removeAllButton: 'Remove all connections',
+  removeAllConfirm: 'Remove everything',
+  removeAllDone: 'All connections removed.',
+  removeAllPartial: (n: number): string =>
+    `${n} saved item${n === 1 ? '' : 's'} could not be deleted from the credential store. Try again.`,
+} as const;
+
+export const FEED_ERROR_COPY = (name: string): Readonly<Record<string, string>> => ({
+  invalidUrl: 'That does not look like a web address.',
+  notHttps: 'Only https:// and webcal:// addresses work.',
+  credentialsInUrl: 'Remove the user name and password from the address.',
+  notPublic: 'That address points to this computer or a private network, so Orbit OS will not read it.',
+  unsupportedPort: 'Only the standard secure port is allowed.',
+  network: `Could not reach ${name}. It will try again soon.`,
+  timeout: `${name} took too long to answer. It will try again soon.`,
+  tooLarge: `${name} is larger than 5 MB, so it was skipped.`,
+  tooManyRedirects: `${name} redirected too many times.`,
+  notFound: `${name} was not found. The link may have been reset. Paste the new address.`,
+  denied: `${name} refused access. The link may have been reset. Paste the new address.`,
+  badResponse: `${name} answered with an error. It will try again soon.`,
+  notCalendar: `${name} is not a calendar file.`,
+  credentialMissing: `The address of ${name} is missing from the credential store. Remove it and add it again.`,
+  noSecureStorage: 'No secure storage is available, so links cannot be saved. Windows needs Credential Manager; Linux needs a Secret Service such as GNOME Keyring.',
+  storage: 'The link could not be saved. Try again.',
+  limitReached: 'You can add up to 5 calendar links. Remove one first.',
+  rateLimited: 'Too many tries. Wait a minute and try again.',
+  invalidName: 'Enter a name of 1 to 60 characters.',
+});

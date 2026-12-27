@@ -1,0 +1,52 @@
+/* Monogram badge fallback shared by Onboarding app picker and Settings -> Orbit apps (P1-9). */
+
+.image {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  object-fit: contain;
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.monogram::after {
+  content: attr(data-letters);
+}
+
+.monogram[data-tone='favorites'] {
+  background: var(--color-orbit-favorites-subtle);
+  color: var(--color-orbit-favorites-text);
+}
+
+.monogram[data-tone='frequent'] {
+  background: var(--color-orbit-frequent-subtle);
+  color: var(--color-orbit-frequent-text);
+}
+
+.monogram[data-tone='day'] {
+  background: var(--color-orbit-day-subtle);
+  color: var(--color-orbit-day-text);
+}
+
+.monogram[data-tone='now'] {
+  background: var(--color-orbit-now-subtle);
+  color: var(--color-orbit-now-text);
+}
+
+.monogram[data-tone='projects'] {
+  background: var(--color-orbit-projects-subtle);
+  color: var(--color-orbit-projects-text);
+}

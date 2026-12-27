@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-island-focus-input"
+description = "Enables the island_focus_input command without any pre-configured scope."
+commands.allow = ["island_focus_input"]
+
+[[permission]]
+identifier = "deny-island-focus-input"
+description = "Denies the island_focus_input command without any pre-configured scope."
+commands.deny = ["island_focus_input"]

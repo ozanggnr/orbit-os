@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dock-snapshot"
+description = "Enables the dock_snapshot command without any pre-configured scope."
+commands.allow = ["dock_snapshot"]
+
+[[permission]]
+identifier = "deny-dock-snapshot"
+description = "Denies the dock_snapshot command without any pre-configured scope."
+commands.deny = ["dock_snapshot"]

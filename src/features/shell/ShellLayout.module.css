@@ -1,0 +1,144 @@
+/* Unified instrument shell (UI-3: orbit + command bar, TopStatusStrip fallback when island is off). */
+.shell {
+  --shell-bottom-inset: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+
+.shell[data-taskbar-inset='true'] {
+  --shell-bottom-inset: var(--size-taskbar-reveal-inset);
+}
+
+.topStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-material-fill);
+  box-shadow: var(--elevation-hairline);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: var(--numeric-tabular);
+  letter-spacing: 0.02em;
+}
+
+.statusDots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.providerDot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-disabled);
+}
+
+.dot[data-state='ready'] {
+  background: var(--color-success);
+}
+
+.dot[data-state='degraded'] {
+  background: var(--color-warning);
+}
+
+.dot[data-state='needsAuth'] {
+  background: var(--color-danger);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.zones {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.orbitZone {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Floating pill at bottom-left: the dock owns bottom-centre, so the two never overlap. */
+.commandBar {
+  position: absolute;
+  bottom: calc(var(--space-3) + var(--shell-bottom-inset));
+  left: var(--space-3);
+  z-index: var(--z-panel);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.paletteTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 280px;
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  color: var(--color-text-secondary);
+  box-shadow: var(--elevation-2);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.paletteTrigger:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.paletteTrigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.palettePrompt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

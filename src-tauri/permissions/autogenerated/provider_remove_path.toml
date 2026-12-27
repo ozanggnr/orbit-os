@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-provider-remove-path"
+description = "Enables the provider_remove_path command without any pre-configured scope."
+commands.allow = ["provider_remove_path"]
+
+[[permission]]
+identifier = "deny-provider-remove-path"
+description = "Denies the provider_remove_path command without any pre-configured scope."
+commands.deny = ["provider_remove_path"]

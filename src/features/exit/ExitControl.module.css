@@ -1,0 +1,73 @@
+/* "Exit Orbit OS": tokens only, 8pt grid, targets of at least var(--size-control-sm). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.button {
+  align-self: flex-start;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-overlay);
+  border-color: var(--color-border-strong);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button[data-tone='danger'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-subtle);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.note {
+  margin: 0;
+  min-height: var(--type-small-line);
+  color: var(--color-text-secondary);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}

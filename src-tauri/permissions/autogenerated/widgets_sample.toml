@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-widgets-sample"
+description = "Enables the widgets_sample command without any pre-configured scope."
+commands.allow = ["widgets_sample"]
+
+[[permission]]
+identifier = "deny-widgets-sample"
+description = "Denies the widgets_sample command without any pre-configured scope."
+commands.deny = ["widgets_sample"]

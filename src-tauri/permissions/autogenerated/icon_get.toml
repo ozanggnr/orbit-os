@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-icon-get"
+description = "Enables the icon_get command without any pre-configured scope."
+commands.allow = ["icon_get"]
+
+[[permission]]
+identifier = "deny-icon-get"
+description = "Denies the icon_get command without any pre-configured scope."
+commands.deny = ["icon_get"]

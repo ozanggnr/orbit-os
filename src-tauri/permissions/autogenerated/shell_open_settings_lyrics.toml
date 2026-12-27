@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-open-settings-lyrics"
+description = "Enables the shell_open_settings_lyrics command without any pre-configured scope."
+commands.allow = ["shell_open_settings_lyrics"]
+
+[[permission]]
+identifier = "deny-shell-open-settings-lyrics"
+description = "Denies the shell_open_settings_lyrics command without any pre-configured scope."
+commands.deny = ["shell_open_settings_lyrics"]

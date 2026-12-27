@@ -1,0 +1,213 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4) var(--space-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, var(--size-panel-max));
+  max-height: calc(100vh - var(--space-8));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.searchInput {
+  flex: 1;
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.searchInput:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-hair);
+}
+
+/* Neutral selection on filter chips so violet stays reserved for primary actions and focus. */
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-standard),
+    border-color var(--duration-instant) var(--ease-standard),
+    color var(--duration-instant) var(--ease-standard);
+}
+
+.filterBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.filterBtn[aria-pressed='true'] {
+  background: var(--color-select);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.filterBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.results {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-hair);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.result {
+  --orbit-dot: var(--color-text-muted);
+  --orbit-ink: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-md);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.result[data-orbit='favorites'] {
+  --orbit-dot: var(--color-orbit-favorites);
+  --orbit-ink: var(--color-orbit-favorites-text);
+}
+
+.result[data-orbit='frequent'] {
+  --orbit-dot: var(--color-orbit-frequent);
+  --orbit-ink: var(--color-orbit-frequent-text);
+}
+
+.result[data-orbit='day'] {
+  --orbit-dot: var(--color-orbit-day);
+  --orbit-ink: var(--color-orbit-day-text);
+}
+
+.result[data-orbit='now'] {
+  --orbit-dot: var(--color-orbit-now);
+  --orbit-ink: var(--color-orbit-now-text);
+}
+
+.result[data-orbit='projects'] {
+  --orbit-dot: var(--color-orbit-projects);
+  --orbit-ink: var(--color-orbit-projects-text);
+}
+
+/* Selection is neutral: a tint plus a 2px edge marker, not the brand accent. */
+.result[aria-selected='true'] {
+  background: var(--color-select);
+  box-shadow: inset 2px 0 0 var(--color-select-edge);
+}
+
+.resultDot {
+  flex: none;
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--orbit-dot);
+}
+
+.resultMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resultTitle {
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultSub {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultOrbit {
+  flex: none;
+  color: var(--orbit-ink);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-small-size);
+  text-align: center;
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.menuWrap {
+  align-self: flex-end;
+}
+
+/* Visually hidden text that screen readers still announce (the result count). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

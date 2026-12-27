@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not paste calendar addresses, event or task titles, window titles, tokens or file
+        contents.** Remove them from any log excerpt. Report security problems privately (see SECURITY.md), not here.
+  - type: input
+    id: version
+    attributes:
+      label: Orbit OS version
+      description: Settings > About, for example 0.3.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: For example Windows 11 24H2, build 26100 (run `winver`). Write the Linux distribution and desktop for a Linux report.
+    validations:
+      required: true
+  - type: dropdown
+    id: safe-mode
+    attributes:
+      label: Does the problem also happen in safe mode?
+      description: Start with `--safe` or press Ctrl+Alt+Shift+Esc. Safe mode turns off the island, dock and providers.
+      options:
+        - Yes, it also happens in safe mode
+        - No, only in normal mode
+        - I did not try
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+  - type: textarea
+    id: log
+    attributes:
+      label: Log excerpt (optional)
+      description: From `%APPDATA%\app.orbitos.shell\logs\`. The logs hold states and counters, but check them and remove anything private before pasting.
+      render: text

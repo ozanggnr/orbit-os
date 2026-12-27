@@ -1,0 +1,396 @@
+.root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+}
+
+.host[data-hovering='true'] {
+  cursor: pointer;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  padding: var(--space-hair) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  box-shadow: var(--elevation-2), var(--elevation-hairline);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+}
+
+.planetLabels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.planetLabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: calc(var(--space-10) * 1.5);
+  overflow: hidden;
+  padding: 0 var(--space-hair);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+/* A label with no free side, shown because its planet has keyboard focus: raised over whatever is near. */
+.planetLabel[data-revealed='true'] {
+  z-index: 1;
+  box-shadow: 0 0 0 1px var(--color-border-strong);
+}
+
+:root[data-motion='reduced'] .planetLabel {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planetLabel {
+    transition: none;
+  }
+}
+
+.planetLabel::after {
+  content: attr(data-label);
+}
+
+.planetLabel[data-side='above'] {
+  transform: translate(-50%, -100%);
+}
+
+.planetLabel[data-side='right'] {
+  transform: translate(0, -50%);
+}
+
+.planetLabel[data-side='left'] {
+  transform: translate(-100%, -50%);
+}
+
+.toolbar {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: var(--z-menu);
+}
+
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-10);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.emptyTitle {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.emptyHint {
+  margin: 0;
+  max-width: var(--size-dialog-max);
+  color: var(--color-text-muted);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.degraded {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(100%, var(--size-dialog-max));
+  transform: translateX(-50%);
+}
+
+.degradedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuAnchor {
+  position: absolute;
+  z-index: var(--z-menu);
+}
+
+.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-hair);
+  width: 128px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hubBlock {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.hubKickerTime,
+.hubKickerEng {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+}
+
+.hubKickerTime {
+  color: var(--color-orbit-day-text);
+}
+
+.hubKickerEng {
+  color: var(--color-orbit-projects-text);
+}
+
+.hubNumeral {
+  color: var(--color-text);
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  letter-spacing: var(--type-title3-tracking);
+  font-weight: var(--weight-light);
+  font-variant-numeric: var(--numeric-tabular);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.hubTitle,
+.hubProject {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+}
+
+.hubProject {
+  color: var(--color-text);
+}
+
+.hubChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  min-width: 0;
+  max-width: 112px;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-orbit-projects-subtle);
+  color: var(--color-orbit-projects-text);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dirtyDot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+}
+
+.hubRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-hair);
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.hubRowText,
+.hubRowTextStrong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.hubRowTextStrong {
+  color: var(--color-text);
+}
+
+.hubRowIconTime,
+.hubRowIconEng {
+  flex: none;
+}
+
+.hubRowIconTime {
+  color: var(--color-orbit-day-text);
+}
+
+.hubRowIconEng {
+  color: var(--color-orbit-projects-text);
+}
+
+/* Visually hidden, still read by screen readers: carries the full branch name next to its shortened text. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hubChipText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hubTitle,
+.hubProject,
+.hubChip {
+  pointer-events: auto;
+}
+
+.hubDivider {
+  width: var(--space-4);
+  height: 1px;
+  margin: var(--space-hair) 0;
+  background: var(--color-border);
+}
+
+.hubQuiet {
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.hubMuted {
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+/* Bottom-right: bottom-centre belongs to the dock, bottom-left to the command bar. */
+.orbitHints {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + var(--shell-bottom-inset, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-hair);
+  max-width: min(var(--space-10) * 4.5, 40vw);
+  pointer-events: none;
+}
+
+.orbitHint {
+  padding: var(--space-hair) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  text-align: right;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.orbitHint:hover {
+  color: var(--color-text);
+}
+
+.orbitHint:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.overflowBadge {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-control-sm);
+  min-height: var(--size-control-sm);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.overflowBadge:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Browser zoom of 200% leaves a very narrow window: the hints would sit on the search bar, so they lift above it. */
+@media (max-width: 720px) {
+  .orbitHints {
+    bottom: calc(var(--space-3) + var(--space-8) + var(--shell-bottom-inset, 0px));
+  }
+}

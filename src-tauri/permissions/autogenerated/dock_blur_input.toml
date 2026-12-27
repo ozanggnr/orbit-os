@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dock-blur-input"
+description = "Enables the dock_blur_input command without any pre-configured scope."
+commands.allow = ["dock_blur_input"]
+
+[[permission]]
+identifier = "deny-dock-blur-input"
+description = "Denies the dock_blur_input command without any pre-configured scope."
+commands.deny = ["dock_blur_input"]

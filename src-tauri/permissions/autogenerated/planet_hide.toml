@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-planet-hide"
+description = "Enables the planet_hide command without any pre-configured scope."
+commands.allow = ["planet_hide"]
+
+[[permission]]
+identifier = "deny-planet-hide"
+description = "Denies the planet_hide command without any pre-configured scope."
+commands.deny = ["planet_hide"]

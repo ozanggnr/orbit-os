@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-layout-reset"
+description = "Enables the layout_reset command without any pre-configured scope."
+commands.allow = ["layout_reset"]
+
+[[permission]]
+identifier = "deny-layout-reset"
+description = "Denies the layout_reset command without any pre-configured scope."
+commands.deny = ["layout_reset"]

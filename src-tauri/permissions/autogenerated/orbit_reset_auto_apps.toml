@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-orbit-reset-auto-apps"
+description = "Enables the orbit_reset_auto_apps command without any pre-configured scope."
+commands.allow = ["orbit_reset_auto_apps"]
+
+[[permission]]
+identifier = "deny-orbit-reset-auto-apps"
+description = "Denies the orbit_reset_auto_apps command without any pre-configured scope."
+commands.deny = ["orbit_reset_auto_apps"]

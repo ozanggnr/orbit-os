@@ -1,0 +1,97 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+}
+
+.label {
+  color: var(--color-text);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-track);
+  height: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  top: var(--space-hair);
+  left: var(--space-hair);
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.track[aria-checked='true'] {
+  background: var(--color-accent);
+}
+
+.track[aria-checked='true']::before {
+  background: var(--color-text-on-accent);
+  transform: translateX(var(--space-2));
+}
+
+.track:hover:not(:disabled),
+.track[data-demo-state='hover'] {
+  box-shadow: 0 0 0 var(--space-hair) var(--color-hover);
+}
+
+.track:active:not(:disabled),
+.track[data-demo-state='pressed'] {
+  box-shadow: 0 0 0 var(--space-hair) var(--color-pressed);
+}
+
+.track:focus-visible,
+.track[data-demo-state='focus'] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.track:disabled {
+  background: var(--color-border);
+  cursor: not-allowed;
+}
+
+.track:disabled::before {
+  background: var(--color-text-disabled);
+}
+
+.track:disabled + .text .label {
+  color: var(--color-text-disabled);
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid ButtonText;
+  }
+
+  .track[aria-checked='true'] {
+    background: Highlight;
+  }
+}

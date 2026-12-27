@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-planet-favorite"
+description = "Enables the planet_favorite command without any pre-configured scope."
+commands.allow = ["planet_favorite"]
+
+[[permission]]
+identifier = "deny-planet-favorite"
+description = "Denies the planet_favorite command without any pre-configured scope."
+commands.deny = ["planet_favorite"]
