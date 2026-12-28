@@ -126,6 +126,7 @@ fn dock_lifts_above_autohide_bottom_taskbar_and_respects_side_taskbars() {
         ..MON_1080
     };
     let auto_bottom = TaskbarFacts {
+        is_hidden: false,
         auto_hide: true,
         edge: TaskbarEdge::Bottom,
         rect: Area {
@@ -149,6 +150,7 @@ fn dock_lifts_above_autohide_bottom_taskbar_and_respects_side_taskbars() {
         ..MON_1080
     };
     let left_bar = TaskbarFacts {
+        is_hidden: false,
         auto_hide: false,
         edge: TaskbarEdge::Left,
         rect: Area {
@@ -161,6 +163,107 @@ fn dock_lifts_above_autohide_bottom_taskbar_and_respects_side_taskbars() {
     let rect_left = dock_window_rect(left_work, left_bar);
     assert!(rect_left.x >= 64);
     assert_eq!(rect_left.y + rect_left.height, 1080);
+}
+
+/// UI-9a: with the taskbar window hidden nothing reveals at the bottom edge, so the dock sits flush at the bottom
+/// of the work area, at every scale. The gap to the screen edge is only the small bottom margin of the bar.
+#[test]
+fn a_hidden_taskbar_leaves_no_lift_and_the_dock_sits_flush_at_every_scale() {
+    for scale in [1.0, 1.25, 1.5, 2.0] {
+        let monitor = Area {
+            x: 0,
+            y: 0,
+            width: (1920.0 * scale) as i32,
+            height: (1080.0 * scale) as i32,
+        };
+        let mon = MonitorRect {
+            monitor,
+            work_area: monitor,
+            scale,
+            is_primary: true,
+        };
+        let hidden = TaskbarFacts {
+            is_hidden: true,
+            auto_hide: true,
+            edge: TaskbarEdge::Bottom,
+            rect: Area {
+                x: 0,
+                y: monitor.height - 48,
+                width: monitor.width,
+                height: 48,
+            },
+        };
+        assert_eq!(taskbar_autohide_lift_px(mon, hidden), 0, "scale {scale}");
+        let window = dock_window_rect(mon, hidden);
+        assert_eq!(window.y + window.height, monitor.height, "scale {scale}");
+        // The bar area (its 8 DIP margin included) ends on the screen edge.
+        let bar = dock_bar_rect(mon, hidden, 400.0);
+        assert_eq!(bar.y + bar.height, monitor.height, "scale {scale}");
+    }
+}
+
+/// When the owner turns the taskbar toggle off, the real taskbar is back and takes its own space: the work area
+/// ends above it, and the dock sits on that edge without any lift or hard-coded thickness.
+#[test]
+fn a_visible_taskbar_reserves_its_real_thickness_through_the_work_area() {
+    for (scale, thickness) in [(1.0, 48), (1.25, 60), (1.5, 72)] {
+        let monitor = Area {
+            x: 0,
+            y: 0,
+            width: (1920.0 * scale) as i32,
+            height: (1080.0 * scale) as i32,
+        };
+        let mon = MonitorRect {
+            monitor,
+            work_area: Area {
+                height: monitor.height - thickness,
+                ..monitor
+            },
+            scale,
+            is_primary: true,
+        };
+        let visible = TaskbarFacts {
+            is_hidden: false,
+            auto_hide: false,
+            edge: TaskbarEdge::Bottom,
+            rect: Area {
+                x: 0,
+                y: monitor.height - thickness,
+                width: monitor.width,
+                height: thickness,
+            },
+        };
+        assert_eq!(taskbar_autohide_lift_px(mon, visible), 0);
+        let window = dock_window_rect(mon, visible);
+        assert_eq!(
+            window.y + window.height,
+            monitor.height - thickness,
+            "scale {scale}"
+        );
+    }
+}
+
+/// A taskbar that is still on auto-hide but not hidden (the owner turned Orbit's hiding off) keeps the lift,
+/// measured from the real taskbar rect.
+#[test]
+fn an_auto_hide_taskbar_that_is_not_hidden_keeps_its_measured_lift() {
+    let mon = MonitorRect {
+        work_area: MON_1080.monitor,
+        scale: 1.25,
+        ..MON_1080
+    };
+    let facts = TaskbarFacts {
+        is_hidden: false,
+        auto_hide: true,
+        edge: TaskbarEdge::Bottom,
+        rect: Area {
+            x: 0,
+            y: 1020,
+            width: 1920,
+            height: 60,
+        },
+    };
+    assert_eq!(taskbar_autohide_lift_px(mon, facts), 60);
 }
 
 #[test]

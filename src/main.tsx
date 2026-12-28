@@ -3,6 +3,7 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'virtual:orbit-tokens.css';
+import { installContextMenuGuard } from './ui/contextMenuGuard';
 import { IconDefaults } from './ui/icons/IconDefaults';
 import './ui/styles/global.css';
 
@@ -21,6 +22,9 @@ const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Missing #root element in index.html');
 }
+
+// Every window kind (main, island, dock) starts here: none of them shows the webview's own context menu.
+installContextMenuGuard(document, import.meta.env.DEV);
 
 const root = createRoot(rootElement);
 const surface = surfaceParam();

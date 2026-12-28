@@ -1,6 +1,7 @@
-// Pure layout rule for the Desktop-mode taskbar-reveal safe inset (FIX-1, ADR-0039 addendum).
-// Keeps bottom-edge interactive controls (CommandBar and orbit setup hints) clear of the Windows auto-hide
-// taskbar reveal band only when Orbit covers the desktop and auto-hides the taskbar.
+// Pure layout rule for the Desktop-mode bottom inset (FIX-1, ADR-0039 addendum; reversed in UI-9a).
+// While Orbit hides the Windows taskbar nothing can cover the bottom edge, so there is no inset. When the owner
+// turned the taskbar toggle off in desktop mode, the taskbar sits over the bottom of the screen and the
+// bottom-edge controls (CommandBar and orbit setup hints) are kept clear of it.
 import type { SafeModeReason, WindowMode } from '../../ipc/generated';
 
 export function needsTaskbarBottomInset(
@@ -8,5 +9,5 @@ export function needsTaskbarBottomInset(
   hideTaskbar: boolean,
   safeMode: SafeModeReason | null | undefined,
 ): boolean {
-  return hideTaskbar && safeMode == null && windowMode !== undefined && windowMode !== 'floating';
+  return !hideTaskbar && safeMode == null && windowMode !== undefined && windowMode !== 'floating';
 }

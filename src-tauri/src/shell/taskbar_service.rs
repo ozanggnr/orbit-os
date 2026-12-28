@@ -3,13 +3,13 @@
 //! restore used by `--restore-taskbar`, the uninstaller and the panic hook.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread;
 
 use super::taskbar::{
-    hide_with_retry, retry_attempts, FileMarker, HideOutcome, TaskbarApi, TaskbarError,
-    TaskbarGuard, MARKER_FILE, RETRY_INTERVAL,
+    hide_with_retry, retry_attempts, FileMarker, TaskbarApi, TaskbarError, TaskbarGuard,
+    ENFORCE_INTERVAL, MARKER_FILE, RETRY_INTERVAL,
 };
 
 /// The folder Tauri uses for app data on Windows (`%APPDATA%\<identifier>`). The uninstaller and
@@ -29,6 +29,14 @@ impl<T: TaskbarApi + ?Sized> TaskbarApi for Box<T> {
     fn set_auto_hide(&self, on: bool) -> Result<(), TaskbarError> {
         (**self).set_auto_hide(on)
     }
+
+    fn are_windows_hidden(&self) -> Result<bool, TaskbarError> {
+        (**self).are_windows_hidden()
+    }
+
+    fn set_windows_hidden(&self, hidden: bool) -> Result<(), TaskbarError> {
+        (**self).set_windows_hidden(hidden)
+    }
 }
 
 type Guard = TaskbarGuard<Box<dyn TaskbarApi>, FileMarker>;
@@ -42,6 +50,14 @@ impl TaskbarApi for NoTaskbar {
     }
 
     fn set_auto_hide(&self, _: bool) -> Result<(), TaskbarError> {
+        Err(TaskbarError::Unsupported)
+    }
+
+    fn are_windows_hidden(&self) -> Result<bool, TaskbarError> {
+        Err(TaskbarError::Unsupported)
+    }
+
+    fn set_windows_hidden(&self, _: bool) -> Result<(), TaskbarError> {
         Err(TaskbarError::Unsupported)
     }
 }
@@ -61,6 +77,8 @@ pub struct TaskbarService {
     guard: Arc<Guard>,
     /// What the controller wants right now. The retry thread stops when this turns false.
     is_wanted: Arc<AtomicBool>,
+    /// Bumped by every `set_hidden`, so an older enforcement loop ends when a newer request arrives.
+    generation: Arc<AtomicU64>,
 }
 
 impl TaskbarService {
@@ -75,6 +93,7 @@ impl TaskbarService {
                 FileMarker(data_dir.join(MARKER_FILE)),
             )),
             is_wanted: Arc::new(AtomicBool::new(false)),
+            generation: Arc::new(AtomicU64::new(0)),
         }
     }
 
@@ -122,21 +141,35 @@ impl TaskbarService {
     /// `false` puts it back at once.
     pub fn set_hidden(&self, hidden: bool) {
         self.is_wanted.store(hidden, Ordering::Release);
+        let mine = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
         if !hidden {
             self.restore_now();
             return;
         }
         let guard = Arc::clone(&self.guard);
         let wanted = Arc::clone(&self.is_wanted);
+        let generation = Arc::clone(&self.generation);
         let spawned = thread::Builder::new()
             .name("taskbar-hide".to_owned())
             .spawn(move || {
-                let still = || wanted.load(Ordering::Acquire);
+                let still =
+                    || wanted.load(Ordering::Acquire) && generation.load(Ordering::Acquire) == mine;
                 let outcome = hide_with_retry(&guard, retry_attempts(), &thread::sleep, &still);
-                tracing::info!(?outcome, "taskbar auto-hide");
+                tracing::info!(?outcome, "taskbar hidden");
+                if outcome.is_err() {
+                    return;
+                }
                 // The setting was turned off while the call ran: do not leave the change behind.
-                if matches!(outcome, Ok(HideOutcome::Changed)) && !still() {
+                if !wanted.load(Ordering::Acquire) {
                     let _ = guard.restore();
+                    return;
+                }
+                // Explorer shows an auto-hidden taskbar again when the pointer reaches the screen edge.
+                while still() {
+                    thread::sleep(ENFORCE_INTERVAL);
+                    if still() {
+                        let _ = guard.enforce();
+                    }
                 }
             });
         if let Err(error) = spawned {
@@ -205,6 +238,14 @@ mod tests {
 
         fn set_auto_hide(&self, on: bool) -> Result<(), TaskbarError> {
             *self.0.lock().unwrap() = on;
+            Ok(())
+        }
+
+        fn are_windows_hidden(&self) -> Result<bool, TaskbarError> {
+            Ok(false)
+        }
+
+        fn set_windows_hidden(&self, _: bool) -> Result<(), TaskbarError> {
             Ok(())
         }
     }

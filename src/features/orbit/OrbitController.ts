@@ -38,7 +38,9 @@ export type OrbitIntent =
   | { readonly type: 'openPalette'; readonly orbitId?: string }
   | { readonly type: 'back' }
   /** Click on the hub or on empty space. */
-  | { readonly type: 'openOverlay' };
+  | { readonly type: 'openOverlay' }
+  /** Right-click on empty space: the pointer position in host pixels. */
+  | { readonly type: 'openEmptyMenu'; readonly x: number; readonly y: number };
 
 export interface KeyInput {
   readonly key: string;
@@ -219,6 +221,14 @@ export class OrbitController {
     this.touch();
     const id = hitTest(this.getScene(), x, y);
     this.emit(id === null ? { type: 'openOverlay' } : { type: 'activate', planetId: id });
+    this.invalidate();
+  }
+
+  /** Right-click: the menu of the planet under the pointer, or the menu of empty space. Never activates anything. */
+  contextMenu(x: number, y: number): void {
+    this.touch();
+    const id = hitTest(this.getScene(), x, y);
+    this.emit(id === null ? { type: 'openEmptyMenu', x, y } : { type: 'openActionMenu', planetId: id });
     this.invalidate();
   }
 

@@ -4,7 +4,8 @@ import { ipc } from '../../ipc/client';
 import type { PlanetAction } from '../../ipc/generated';
 import type { PlanetDisplay } from '../../ipc/mapping';
 import { Menu } from '../../ui/primitives';
-import type { MenuCloseReason, MenuItem } from '../../ui/primitives';
+import type { MenuCloseReason } from '../../ui/primitives';
+import { planetMenuItems } from './orbitContextMenu';
 import styles from './OrbitView.module.css';
 
 export interface OrbitActionMenuProps {
@@ -19,6 +20,8 @@ export interface OrbitActionMenuProps {
   readonly onRun: (actionId: string) => void;
   readonly onPinToggle: () => void;
   readonly onFavoriteToggle?: () => void;
+  /** Opens the settings where the planet's app is edited. */
+  readonly onEdit: () => void;
   readonly onHide: () => void;
 }
 
@@ -44,33 +47,22 @@ function usePlanetActions(planet: PlanetDisplay, isDemo: boolean): readonly Plan
 }
 
 export function OrbitActionMenu(props: OrbitActionMenuProps): ReactElement {
-  const { x, y, anchorRef, planet, isPinned, isFavorite, isDemo, onOpenChange, onRun, onPinToggle, onFavoriteToggle, onHide } = props;
+  const { x, y, anchorRef, planet, isPinned, isFavorite, isDemo, onOpenChange, onRun, onPinToggle, onFavoriteToggle, onEdit, onHide } = props;
   const actions = usePlanetActions(planet, isDemo);
   const outsideDismissRef = useRef(false);
 
-  const items: MenuItem[] = [
-    ...actions.map(({ id, title }) => ({ id, label: title, onSelect: () => onRun(id) })),
-    ...(planet.providerId === 'apps' && onFavoriteToggle !== undefined
-      ? [
-          {
-            id: isFavorite ? '__unfavorite' : '__favorite',
-            label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-            onSelect: onFavoriteToggle,
-          },
-        ]
-      : []),
-    {
-      id: isPinned ? '__unpin' : '__pin',
-      label: isPinned ? 'Unpin' : 'Pin here',
-      onSelect: onPinToggle,
-    },
-    {
-      id: '__hide',
-      label: 'Hide',
-      danger: true,
-      onSelect: onHide,
-    },
-  ];
+  const items = planetMenuItems({
+    actions,
+    isApp: planet.providerId === 'apps',
+    isPinned,
+    isFavorite: isFavorite === true,
+    canToggleFavorite: planet.providerId === 'apps' && onFavoriteToggle !== undefined,
+    onRun,
+    onEdit,
+    onPinToggle,
+    onFavoriteToggle: () => onFavoriteToggle?.(),
+    onRemove: onHide,
+  });
 
   return (
     <div ref={anchorRef} className={styles['menuAnchor']} style={{ left: x, top: y }}>

@@ -32,13 +32,14 @@ export function DesktopSection(): ReactElement {
         checked={isDesktop}
         onCheckedChange={(isOn) => void setDesktopMode(isOn ? 'desktop' : 'window')}
       />
-      <Switch
-        label="Hide the Windows taskbar while Orbit runs"
-        description="Windows only. The taskbar returns when you exit Orbit or leave desktop mode."
-        checked={values.hideTaskbar}
-        disabled={!isDesktop}
-        onCheckedChange={(isOn) => void setHideTaskbar(isOn)}
-      />
+      {isDesktop ? (
+        <Switch
+          label="Hide the Windows taskbar"
+          description="Windows only. Orbit's dock takes its place. The taskbar returns when you turn this off or exit Orbit."
+          checked={values.hideTaskbar}
+          onCheckedChange={(isOn) => void setHideTaskbar(isOn)}
+        />
+      ) : null}
       <Switch
         label="Start Orbit OS when I sign in"
         description={canAutostart ? 'Current Windows account only.' : 'Not available in this build.'}

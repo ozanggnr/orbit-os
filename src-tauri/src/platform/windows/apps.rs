@@ -5,6 +5,8 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use super::com;
+use super::discovery::discover;
+use super::system_sources::SystemSources;
 use crate::platform::{AppCatalog, AppEntry, IconSource, Opener, PlatformError};
 
 /// Edge length of the icons in pixels.
@@ -16,15 +18,19 @@ const START_MENU_MAX_ENTRIES: usize = 1_000;
 pub struct Apps;
 pub struct Explorer;
 
-/// The id is either a Start Menu `.lnk` path (from phase 1) or a name inside `shell:AppsFolder`.
-/// Control characters, quotes, and parent-dir segments never belong there.
+/// The id is a Start Menu `.lnk` path (from phase 1), the absolute path of a program that discovery found in
+/// the registry or the user's programs folder (UI-9a), or a name inside `shell:AppsFolder`.
+/// Control characters, quotes, and parent-dir segments never belong there. A program is started without arguments.
 fn parsing_name(app_id: &str) -> Result<String, PlatformError> {
     if app_id.is_empty() || app_id.chars().any(|c| c.is_control() || c == '"') {
         return Err(PlatformError::UnsafeValue);
     }
     let path = Path::new(app_id);
+    let lower = app_id.to_ascii_lowercase();
+    let is_link = lower.ends_with(".lnk");
+    let is_program = lower.ends_with(".exe") && path.is_file();
     if path.is_absolute()
-        && app_id.to_ascii_lowercase().ends_with(".lnk")
+        && (is_link || is_program)
         && !path.components().any(|c| matches!(c, Component::ParentDir))
     {
         return Ok(app_id.to_owned());
@@ -54,7 +60,7 @@ fn folder_target(folder: &Path) -> String {
     format!(r"{}\", text.trim_end_matches('\\'))
 }
 
-fn start_menu_roots() -> Vec<PathBuf> {
+pub(super) fn start_menu_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
     for var in ["APPDATA", "ProgramData"] {
         if let Some(base) = env::var_os(var) {
@@ -72,6 +78,20 @@ fn start_menu_roots() -> Vec<PathBuf> {
 }
 
 fn collect_shortcuts(roots: &[PathBuf]) -> Vec<AppEntry> {
+    shortcut_files(roots)
+        .into_iter()
+        .filter_map(|path| {
+            let name = path.file_stem()?.to_string_lossy().into_owned();
+            Some(AppEntry {
+                id: path.to_string_lossy().into_owned(),
+                name,
+            })
+        })
+        .collect()
+}
+
+/// Every `.lnk` file below the roots, breadth first, within the depth and count limits.
+pub(super) fn shortcut_files(roots: &[PathBuf]) -> Vec<PathBuf> {
     let mut queue: Vec<(PathBuf, usize)> = roots.iter().map(|r| (r.clone(), 0)).collect();
     let mut entries = Vec::new();
     let mut index = 0;
@@ -101,13 +121,7 @@ fn collect_shortcuts(roots: &[PathBuf]) -> Vec<AppEntry> {
             {
                 continue;
             }
-            let Some(stem) = path.file_stem().map(|s| s.to_string_lossy().into_owned()) else {
-                continue;
-            };
-            entries.push(AppEntry {
-                id: path.to_string_lossy().into_owned(),
-                name: stem,
-            });
+            entries.push(path);
             if entries.len() >= START_MENU_MAX_ENTRIES {
                 break;
             }
@@ -122,9 +136,7 @@ impl AppCatalog for Apps {
     }
 
     fn list(&self) -> Result<Vec<AppEntry>, PlatformError> {
-        let mut apps = com::apps_in(APPS_FOLDER)?;
-        apps.extend(collect_shortcuts(&start_menu_roots()));
-        Ok(apps)
+        Ok(discover(&SystemSources))
     }
 
     fn launch(&self, id: &str) -> Result<(), PlatformError> {

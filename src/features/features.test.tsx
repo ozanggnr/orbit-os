@@ -304,7 +304,7 @@ describe('SettingsView', () => {
     render(<SettingsView />);
     await user.click(screen.getByRole('switch', { name: /sign in/ }));
     await user.click(screen.getByRole('switch', { name: 'Desktop mode' }));
-    await user.click(screen.getByRole('switch', { name: 'Hide the Windows taskbar while Orbit runs' }));
+    await user.click(screen.getByRole('switch', { name: 'Hide the Windows taskbar' }));
     expect(settingsSet.mock.calls.map(([change]) => change)).toEqual([
       { key: 'autostart', value: true },
       { key: 'desktopMode', value: 'desktop' },

@@ -39,7 +39,7 @@ test.describe('M8 flows: pin, hide, palette', () => {
     await openOrbit(page);
     await page.getByRole('listbox', { name: 'Planets' }).focus();
     await page.keyboard.press('Shift+Enter');
-    await page.getByRole('menuitem', { name: 'Hide' }).click();
+    await page.getByRole('menuitem', { name: 'Remove from Orbit' }).click();
     await expect.poll(async () => (await mockCalls(page)).some((c) => c.cmd === 'planet_hide')).toBe(true);
     await expect(page.getByRole('option')).toHaveCount(FIXTURE_PLANETS.length - 1);
 

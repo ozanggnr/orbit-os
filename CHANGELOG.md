@@ -5,6 +5,13 @@ and the version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed (UI-9a — shell fixes found while testing the installed build)
+
+- **Right-click menu:** the webview's own context menu (with "copy image" and "save image as") is switched off in every window of a release build, in Rust at window creation and again with a document-level guard. Orbit now has its own small menu: a planet offers its actions, Edit, favorite, Pin or Unpin and Remove from Orbit; empty orbit space offers Add app and Settings. Nothing is copied.
+- **Windows taskbar in desktop mode:** besides auto-hide, Orbit now hides the taskbar windows of every monitor and hides them again within 200 ms if Explorer reveals one at the screen edge. The Explorer-restart re-apply, the marker file, panic restore, `--restore-taskbar`, safe mode and window mode keep their guarantees; the marker is now written in every case, and restoring shows the windows before the user's auto-hide setting is put back. The settings switch reads "Hide the Windows taskbar" and is shown only in desktop mode.
+- **Dock position:** with the taskbar hidden the dock sits flush at the bottom with its small margin instead of one taskbar height above it; with the taskbar visible it follows the real work area.
+- **App discovery:** programs that have no Start Menu shortcut (for example a per-user install) are now found through the registered application paths, the uninstall entries and the per-user programs folder. Shortcuts are resolved to their targets so one program is listed once, uninstallers, updaters, helpers, help and readme links are skipped, and a program is started without arguments.
+
 ### Changed (PUB-2 — public release preparation)
 
 - **Public README and curated screenshots:** rewrote `README.md` (concise, honest architecture, measured budgets, privacy & outbound host table, security posture, install paths, build guide) and generated 10 deterministic 2× fictional `.webp` screenshots into `docs/screenshots/` (`0.68 MB` total) via `pnpm docs:screenshots` (`scripts/docs-screenshots.mjs`).

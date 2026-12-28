@@ -278,6 +278,36 @@ describe('OrbitView', () => {
     expect(ipc.shell.openOverlay).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the Orbit menu on a right-click in empty space, cancels the native one, and closes with Escape', async () => {
+    const user = userEvent.setup();
+    mount();
+    await screen.findAllByRole('option');
+    const host = document.querySelector('[data-orbit-host]');
+    if (host === null) throw new Error('no host');
+    let prevented = false;
+    document.addEventListener('contextmenu', (event) => {
+      prevented = event.defaultPrevented;
+    });
+    await user.pointer({ keys: '[MouseRight]', target: host, coords: { offsetX: 5000, offsetY: 5000 } });
+    expect(prevented).toBe(true);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Add app', 'Settings']);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(ipc.shell.openOverlay).not.toHaveBeenCalled();
+  });
+
+  it('Settings in the empty-space menu goes to settings', async () => {
+    const user = userEvent.setup();
+    mount();
+    await screen.findAllByRole('option');
+    const host = document.querySelector('[data-orbit-host]');
+    if (host === null) throw new Error('no host');
+    await user.pointer({ keys: '[MouseRight]', target: host, coords: { offsetX: 5000, offsetY: 5000 } });
+    await user.click(await screen.findByRole('menuitem', { name: 'Settings' }));
+    expect(useUiStore.getState().view).toBe('settings');
+  });
+
   it('goes to settings from the toolbar button', async () => {
     const user = userEvent.setup();
     mount();

@@ -22,6 +22,7 @@ import { HubOverlay } from './HubOverlay';
 import { describePlanetChanges } from './labels';
 import type { MirrorPlanet } from './labels';
 import { OrbitActionMenu } from './OrbitActionMenu';
+import { OrbitEmptyMenu } from './OrbitEmptyMenu';
 import type { OrbitIntent } from './OrbitController';
 import styles from './OrbitView.module.css';
 import { useOrbitDebug } from './orbitDebug';
@@ -64,6 +65,11 @@ interface MenuState {
   readonly planetId: string;
   readonly orbitId: string;
   readonly slot: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+interface EmptyMenuState {
   readonly x: number;
   readonly y: number;
 }
@@ -203,6 +209,7 @@ export function OrbitView({
 
   usePlanetsStart(planetsOverride === undefined);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const [emptyMenu, setEmptyMenu] = useState<EmptyMenuState | null>(null);
   const internalListRef = useRef<HTMLUListElement>(null);
   const listRef = orbitListRef ?? internalListRef;
   const hostRef = useRef<HTMLDivElement>(null);
@@ -234,10 +241,15 @@ export function OrbitView({
         void ipc.shell.dismissOverlay();
       } else if (intent.type === 'openOverlay') {
         void ipc.shell.openOverlay();
+      } else if (intent.type === 'openEmptyMenu') {
+        menuOpenRef.current = true;
+        setMenu(null);
+        setEmptyMenu({ x: intent.x, y: intent.y });
       } else {
         const planet = runtimeRef.current?.controller.getScene().planets.find((p) => p.id === intent.planetId);
         if (planet === undefined) return;
         menuOpenRef.current = true;
+        setEmptyMenu(null);
         setMenu({ planetId: planet.id, orbitId: planet.orbitId, slot: planet.slot, x: planet.x, y: planet.y });
       }
     },
@@ -274,6 +286,7 @@ export function OrbitView({
     if (open) return;
     menuOpenRef.current = false;
     setMenu(null);
+    setEmptyMenu(null);
     if (reason !== 'outside') listRef.current?.focus();
   };
 
@@ -294,6 +307,7 @@ export function OrbitView({
       favoriteSet={favoriteSet}
       newlyAddedSet={newlyAddedSet}
       menu={menu}
+      emptyMenu={emptyMenu}
       isDemo={isDemo}
       degraded={degraded}
       showEmpty={(settled || isDemo) && items.length === 0 && !degraded}
@@ -325,6 +339,7 @@ interface OrbitCanvasShellProps {
   readonly favoriteSet: ReadonlySet<string>;
   readonly newlyAddedSet: ReadonlySet<string>;
   readonly menu: MenuState | null;
+  readonly emptyMenu: EmptyMenuState | null;
   readonly isDemo: boolean;
   readonly degraded: boolean;
   readonly showEmpty: boolean;
@@ -335,7 +350,7 @@ interface OrbitCanvasShellProps {
   readonly onFavoriteToggle: (planetId: string, isFavorite: boolean) => void;
   readonly onHide: (menu: MenuState) => void;
   readonly onOpenSettings: () => void;
-  readonly onOpenOrbitPalette: (orbitId: string) => void;
+  readonly onOpenOrbitPalette: (orbitId: string | null) => void;
 }
 
 function OrbitCanvasShell({
@@ -354,6 +369,7 @@ function OrbitCanvasShell({
   favoriteSet,
   newlyAddedSet,
   menu,
+  emptyMenu,
   isDemo,
   degraded,
   showEmpty,
@@ -410,6 +426,11 @@ function OrbitCanvasShell({
         onPointerMove={(event) => onPointer(event, 'move')}
         onPointerLeave={() => runtime.pointerLeave()}
         onClick={(event) => onPointer(event as unknown as PointerEvent<HTMLDivElement>, 'click')}
+        onContextMenu={(event) => {
+          // Orbit's own menu replaces the webview's: nothing is copied, nothing is saved.
+          event.preventDefault();
+          controller.contextMenu(event.nativeEvent.offsetX, event.nativeEvent.offsetY);
+        }}
       />
       <PlanetMirror
         items={items}
@@ -458,7 +479,18 @@ function OrbitCanvasShell({
           onRun={(actionId) => onActivate(menu.planetId, actionId)}
           onPinToggle={() => onPinToggle(menu, menuEnginePlanet?.pinnedSlot !== null)}
           onFavoriteToggle={() => onFavoriteToggle(menu.planetId, favoriteSet.has(menu.planetId))}
+          onEdit={onOpenSettings}
           onHide={() => onHide(menu)}
+        />
+      ) : null}
+      {emptyMenu !== null ? (
+        <OrbitEmptyMenu
+          x={emptyMenu.x}
+          y={emptyMenu.y}
+          anchorRef={menuAnchorRef}
+          onOpenChange={onCloseMenu}
+          onAddApp={() => onOpenOrbitPalette(null)}
+          onSettings={onOpenSettings}
         />
       ) : null}
       {showEmpty ? (

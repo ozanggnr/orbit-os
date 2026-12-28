@@ -37,11 +37,22 @@ fn label(window: WatchedWindow) -> &'static str {
     }
 }
 
-/// Starts watching `window`. A failure of its webview runs [`handle`].
+/// Whether the browser's own right-click menu may show in a window. It copies the whole canvas as an image,
+/// so it is off in every window of a release build; a debug build keeps it so the developer tools stay
+/// reachable. Orbit draws its own menu (UI-9a).
+pub fn default_context_menu_allowed(_which: WatchedWindow, is_debug_build: bool) -> bool {
+    is_debug_build
+}
+
+/// Starts watching `window` and applies the webview policy. A failure of its webview runs [`handle`].
 #[cfg(windows)]
 pub fn attach(app: &AppHandle, window: &WebviewWindow, which: WatchedWindow) {
     let app = app.clone();
     let result = window.with_webview(move |webview| {
+        let allowed = default_context_menu_allowed(which, cfg!(debug_assertions));
+        if let Err(error) = super::win32::set_default_context_menus(&webview.controller(), allowed) {
+            tracing::warn!(%error, window = label(which), "the right-click menu setting was not applied");
+        }
         let watched = app.clone();
         let started = super::win32::watch_process_failures(&webview.controller(), move |failure| {
             handle(&watched, which, failure);
@@ -194,5 +205,32 @@ fn disable(app: &AppHandle, which: WatchedWindow, notify: bool) {
             window: label(which).to_owned(),
         }
         .emit(app);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_browser_menu_is_off_in_every_window_of_a_release_build() {
+        for which in [
+            WatchedWindow::Main,
+            WatchedWindow::Island,
+            WatchedWindow::Dock,
+        ] {
+            assert!(!default_context_menu_allowed(which, false));
+        }
+    }
+
+    #[test]
+    fn a_debug_build_keeps_the_menu_so_the_developer_tools_work() {
+        for which in [
+            WatchedWindow::Main,
+            WatchedWindow::Island,
+            WatchedWindow::Dock,
+        ] {
+            assert!(default_context_menu_allowed(which, true));
+        }
     }
 }

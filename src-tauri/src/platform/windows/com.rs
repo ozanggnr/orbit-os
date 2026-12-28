@@ -10,14 +10,17 @@ use windows::Win32::Graphics::Gdi::{
     DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO, BITMAPINFOHEADER,
     BI_RGB, DIB_RGB_COLORS, HBITMAP, HGDIOBJ,
 };
+use windows::Win32::Storage::FileSystem::WIN32_FIND_DATAW;
 use windows::Win32::System::Com::{
-    CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, IPersistFile,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, STGM_READ,
 };
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows::Win32::UI::Shell::{
-    BHID_EnumItems, IEnumShellItems, ILFree, IShellItem, IShellItemImageFactory,
+    BHID_EnumItems, IEnumShellItems, ILFree, IShellItem, IShellItemImageFactory, IShellLinkW,
     SHCreateItemFromParsingName, SHOpenFolderAndSelectItems, SHParseDisplayName, ShellExecuteW,
-    SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING, SIIGBF_BIGGERSIZEOK, SIIGBF_ICONONLY,
+    ShellLink, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING, SIIGBF_BIGGERSIZEOK,
+    SIIGBF_ICONONLY,
 };
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -100,6 +103,33 @@ pub fn apps_in(folder: &str) -> Result<Vec<AppEntry>, PlatformError> {
             }));
         }
         Ok(apps)
+    }
+}
+
+/// What a shortcut file points to: the program path and the arguments it passes. Nothing is launched.
+/// `None` when the file is not a readable shortcut or has no file target (a Store app link, for example).
+pub fn shortcut_target(lnk: &str) -> Option<(String, String)> {
+    let _apartment = Apartment::enter();
+    // SAFETY: the interfaces live until the end of the block; the buffers hold the lengths passed with them and
+    // the find-data pointer may be null. The shortcut is only loaded, never resolved or run.
+    unsafe {
+        let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()?;
+        let file: IPersistFile = windows::core::Interface::cast(&link).ok()?;
+        file.Load(&HSTRING::from(lnk), STGM_READ).ok()?;
+        let mut path = [0u16; 520];
+        link.GetPath(&mut path, std::ptr::null_mut::<WIN32_FIND_DATAW>(), 0)
+            .ok()?;
+        let mut args = [0u16; 1_024];
+        let _ = link.GetArguments(&mut args);
+        let text = |units: &[u16]| {
+            let end = units
+                .iter()
+                .position(|unit| *unit == 0)
+                .unwrap_or(units.len());
+            String::from_utf16_lossy(&units[..end])
+        };
+        let target = text(&path);
+        (!target.is_empty()).then(|| (target, text(&args)))
     }
 }
 

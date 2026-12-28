@@ -44,6 +44,9 @@ pub enum TaskbarEdge {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TaskbarFacts {
+    /// Orbit (or the user) has the taskbar window hidden, so nothing reveals at the screen edge and the dock
+    /// can sit flush at the bottom (UI-9a).
+    pub is_hidden: bool,
     pub auto_hide: bool,
     pub edge: TaskbarEdge,
     pub rect: Area,
@@ -248,11 +251,16 @@ fn px(dip: f64, scale: f64) -> i32 {
 }
 
 /// Computes the extra bottom clearance when the Windows taskbar is set to auto-hide on the bottom
-/// edge so the dock sits above the taskbar's reveal height and never overlaps it.
+/// edge so the dock sits above the taskbar's reveal height and never overlaps it. A taskbar whose window is
+/// hidden reveals nothing, so there is no clearance: the dock sits at the bottom of the work area.
 pub fn taskbar_autohide_lift_px(mon: MonitorRect, taskbar: TaskbarFacts) -> i32 {
     let bottom_touches_edge =
         mon.work_area.y + mon.work_area.height >= mon.monitor.y + mon.monitor.height - 2;
-    if !taskbar.auto_hide || taskbar.edge != TaskbarEdge::Bottom || !bottom_touches_edge {
+    if taskbar.is_hidden
+        || !taskbar.auto_hide
+        || taskbar.edge != TaskbarEdge::Bottom
+        || !bottom_touches_edge
+    {
         return 0;
     }
     let measured = taskbar.rect.height;

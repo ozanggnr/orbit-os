@@ -1,11 +1,12 @@
 //! Windows taskbar auto-hide with a guaranteed way back (UI-8b, ADR-0039).
 //!
-//! Desktop mode can switch the primary taskbar to auto-hide so Orbit owns the whole screen. The rules:
-//! only change the taskbar if auto-hide was off, write a marker file *before* the change, and clear it
-//! only after the old state is back. A crash, a kill from Task Manager or a power cut therefore leaves a
-//! marker that the next start (or `orbit-os.exe --restore-taskbar`, or the uninstaller) turns into a
-//! restore. The marker is only ever written when auto-hide was off, so "prior state" is always off; the
-//! field is kept so the file says what it means and a future change cannot silently invert it.
+//! Desktop mode keeps the Windows taskbar out of the way so Orbit owns the whole screen. Two things are done
+//! (UI-9a): the primary taskbar is switched to auto-hide (so the work area is the whole screen), and the
+//! taskbar windows themselves are hidden (so moving the pointer to the screen edge cannot reveal them).
+//! The rules: write a marker file *before* any change, and clear it only after the old state is back. The
+//! marker records whether auto-hide was on before Orbit started. A crash, a kill from Task Manager or a power
+//! cut therefore leaves a marker that the next start (or `orbit-os.exe --restore-taskbar`, or the uninstaller)
+//! turns into a restore: the taskbar windows are shown again and auto-hide goes back to what it was.
 //!
 //! Everything here is safe code over two small traits. `taskbar_win` is the real taskbar; tests use fakes.
 
@@ -19,6 +20,8 @@ pub const MARKER_FILE: &str = "taskbar-marker.json";
 /// At sign-in Explorer can be late. Retry for this long before giving up (the taskbar stays untouched).
 pub const FIND_TIMEOUT: Duration = Duration::from_secs(30);
 pub const RETRY_INTERVAL: Duration = Duration::from_secs(1);
+/// While Orbit holds the taskbar, a revealed taskbar window is hidden again after at most this long.
+pub const ENFORCE_INTERVAL: Duration = Duration::from_millis(200);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum TaskbarError {
@@ -32,10 +35,15 @@ pub enum TaskbarError {
     Unsupported,
 }
 
-/// The primary taskbar, seen from here. Secondary taskbars are never touched.
+/// The taskbar, seen from here. Auto-hide belongs to the primary taskbar; the window calls cover the primary
+/// taskbar and the ones of the other monitors.
 pub trait TaskbarApi: Send + Sync {
     fn is_auto_hide(&self) -> Result<bool, TaskbarError>;
     fn set_auto_hide(&self, on: bool) -> Result<(), TaskbarError>;
+    /// True when the primary taskbar window is not shown.
+    fn are_windows_hidden(&self) -> Result<bool, TaskbarError>;
+    /// Hides or shows the taskbar windows. Showing only acts on a window that is hidden.
+    fn set_windows_hidden(&self, hidden: bool) -> Result<(), TaskbarError>;
 }
 
 /// "Orbit changed the taskbar; this was the state before."
@@ -111,13 +119,14 @@ impl Marker {
 pub enum HideOutcome {
     /// Auto-hide is now on because of Orbit, and the marker says how to undo it.
     Changed,
-    /// Auto-hide was on before Orbit started. Nothing was changed, so nothing will be restored.
+    /// Auto-hide was on before Orbit started. Only the taskbar windows were hidden; the marker still says
+    /// that auto-hide must stay on when they come back.
     AlreadyOn,
 }
 
 #[derive(Default)]
 struct State {
-    /// Orbit holds the taskbar in auto-hide right now.
+    /// Orbit holds the taskbar out of the way right now.
     is_active: bool,
 }
 
@@ -140,7 +149,7 @@ impl<A: TaskbarApi, S: MarkerStore> TaskbarGuard<A, S> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// True while Orbit is the reason the taskbar hides.
+    /// True while Orbit is the reason the taskbar is out of the way.
     pub fn is_active(&self) -> bool {
         self.state().is_active
     }
@@ -149,30 +158,41 @@ impl<A: TaskbarApi, S: MarkerStore> TaskbarGuard<A, S> {
         self.store.read().is_some()
     }
 
-    /// Turns auto-hide on. Safe to call again: the prior state is never read a second time while a marker
-    /// exists, so a second call (or a second start) cannot mistake Orbit's own change for the user's choice.
+    /// Takes the taskbar out of the way: auto-hide on, windows hidden. Safe to call again: the prior state is
+    /// never read a second time while a marker exists, so a second call (or a second start) cannot mistake
+    /// Orbit's own change for the user's choice.
     pub fn hide(&self) -> Result<HideOutcome, TaskbarError> {
         let mut state = self.state();
-        let mut wrote_marker = false;
-        if self.store.read_strict()?.is_none() {
-            if self.api.is_auto_hide()? {
-                state.is_active = false;
-                return Ok(HideOutcome::AlreadyOn);
-            }
+        let was_on = self.api.is_auto_hide()?;
+        let existing = self.store.read_strict()?;
+        let prior = existing.map_or(was_on, |marker| marker.prior_auto_hide);
+        if existing.is_none() {
             // Before the change: if the process dies right after it, the marker is already there.
-            self.store.write(Marker::default_prior())?;
-            wrote_marker = true;
+            self.store.write(Marker {
+                prior_auto_hide: was_on,
+            })?;
         }
-        if let Err(error) = self.api.set_auto_hide(true) {
-            // Nothing changed, so there is nothing to undo. An older marker (a crash leftover) stays: the
-            // taskbar may still be hiding because of it.
-            if wrote_marker {
+        if let Err(error) = self.take_away(was_on) {
+            // A marker from an earlier run stays: the taskbar may still be out of the way because of it.
+            if existing.is_none() {
+                let _ = self.api.set_auto_hide(was_on);
                 let _ = self.store.clear();
             }
             return Err(error);
         }
         state.is_active = true;
-        Ok(HideOutcome::Changed)
+        Ok(if prior {
+            HideOutcome::AlreadyOn
+        } else {
+            HideOutcome::Changed
+        })
+    }
+
+    fn take_away(&self, was_on: bool) -> Result<(), TaskbarError> {
+        if !was_on {
+            self.api.set_auto_hide(true)?;
+        }
+        self.api.set_windows_hidden(true)
     }
 
     /// Puts the taskbar back exactly as it was. No marker means Orbit changed nothing. When the taskbar cannot
@@ -183,25 +203,44 @@ impl<A: TaskbarApi, S: MarkerStore> TaskbarGuard<A, S> {
             state.is_active = false;
             return Ok(());
         };
+        // Windows first: a visible taskbar is the thing the user is waiting for.
+        self.api.set_windows_hidden(false)?;
         self.api.set_auto_hide(marker.prior_auto_hide)?;
         self.store.clear()?;
         state.is_active = false;
         Ok(())
     }
 
-    /// After Explorer restarted (`TaskbarCreated`): the new taskbar may have forgotten the setting.
+    /// After Explorer restarted (`TaskbarCreated`): the new taskbar may have forgotten the setting, and it is
+    /// a new window that is visible.
     pub fn reapply(&self) -> Result<(), TaskbarError> {
         if !self.state().is_active {
             return Ok(());
         }
-        if self.api.is_auto_hide()? {
+        if !self.api.is_auto_hide()? {
+            // A panic hook may have cleared the marker while this guard stayed active: write it again first.
+            if self.store.read().is_none() {
+                self.store.write(Marker::default_prior())?;
+            }
+            self.api.set_auto_hide(true)?;
+        }
+        self.keep_windows_hidden()
+    }
+
+    /// The cheap check that runs every few hundred milliseconds: Explorer shows an auto-hidden taskbar again
+    /// when the pointer reaches the screen edge, so a visible window is hidden again at once.
+    pub fn enforce(&self) -> Result<(), TaskbarError> {
+        if !self.state().is_active {
             return Ok(());
         }
-        // A panic hook may have cleared the marker while this guard stayed active: write it again first.
-        if self.store.read().is_none() {
-            self.store.write(Marker::default_prior())?;
+        self.keep_windows_hidden()
+    }
+
+    fn keep_windows_hidden(&self) -> Result<(), TaskbarError> {
+        if self.api.are_windows_hidden()? {
+            return Ok(());
         }
-        self.api.set_auto_hide(true)
+        self.api.set_windows_hidden(true)
     }
 }
 
@@ -245,6 +284,9 @@ mod tests {
     struct FakeApi {
         state: Arc<Mutex<Option<bool>>>,
         refuse_set: Arc<Mutex<bool>>,
+        refuse_windows: Arc<Mutex<bool>>,
+        /// True while the taskbar windows are hidden.
+        hidden: Arc<Mutex<bool>>,
         calls: Arc<Mutex<Vec<bool>>>,
     }
 
@@ -274,6 +316,18 @@ mod tests {
             }
             *state = Some(on);
             self.calls.lock().unwrap().push(on);
+            Ok(())
+        }
+        fn are_windows_hidden(&self) -> Result<bool, TaskbarError> {
+            self.now().ok_or(TaskbarError::NotFound)?;
+            Ok(*self.hidden.lock().unwrap())
+        }
+        fn set_windows_hidden(&self, hidden: bool) -> Result<(), TaskbarError> {
+            self.now().ok_or(TaskbarError::NotFound)?;
+            if hidden && *self.refuse_windows.lock().unwrap() {
+                return Err(TaskbarError::Refused);
+            }
+            *self.hidden.lock().unwrap() = hidden;
             Ok(())
         }
     }
@@ -311,21 +365,77 @@ mod tests {
         let (guard, api, store) = guard(Some(false));
         assert_eq!(guard.hide(), Ok(HideOutcome::Changed));
         assert_eq!(api.now(), Some(true));
+        assert!(*api.hidden.lock().unwrap(), "the windows are hidden too");
         assert!(store.read().is_some());
         assert_eq!(guard.restore(), Ok(()));
+        assert_eq!(api.now(), Some(false));
+        assert!(!*api.hidden.lock().unwrap(), "the windows are back");
+        assert!(store.read().is_none());
+        assert!(!guard.is_active());
+    }
+
+    #[test]
+    fn an_auto_hide_taskbar_keeps_auto_hide_but_loses_and_regains_its_windows() {
+        let (guard, api, store) = guard(Some(true));
+        assert_eq!(guard.hide(), Ok(HideOutcome::AlreadyOn));
+        assert!(*api.hidden.lock().unwrap());
+        assert_eq!(
+            store.read(),
+            Some(Marker {
+                prior_auto_hide: true
+            })
+        );
+        assert!(
+            api.calls.lock().unwrap().is_empty(),
+            "auto-hide was not touched"
+        );
+        assert_eq!(guard.restore(), Ok(()));
+        assert_eq!(api.now(), Some(true), "the user's auto-hide stays on");
+        assert!(!*api.hidden.lock().unwrap());
+        assert!(store.read().is_none());
+    }
+
+    #[test]
+    fn a_visible_taskbar_window_is_hidden_again_while_orbit_holds_it() {
+        let (guard, api, _) = guard(Some(false));
+        guard.hide().unwrap();
+        *api.hidden.lock().unwrap() = false; // Explorer revealed it at the screen edge
+        assert_eq!(guard.enforce(), Ok(()));
+        assert!(*api.hidden.lock().unwrap());
+    }
+
+    #[test]
+    fn enforcing_does_nothing_unless_orbit_holds_the_taskbar() {
+        let (guard, api, _) = guard(Some(false));
+        assert_eq!(guard.enforce(), Ok(()));
+        assert!(!*api.hidden.lock().unwrap());
+        guard.hide().unwrap();
+        guard.restore().unwrap();
+        assert_eq!(guard.enforce(), Ok(()));
+        assert!(
+            !*api.hidden.lock().unwrap(),
+            "window mode never hides it again"
+        );
+    }
+
+    #[test]
+    fn a_window_that_cannot_be_hidden_undoes_auto_hide_and_leaves_no_marker() {
+        let (guard, api, store) = guard(Some(false));
+        *api.refuse_windows.lock().unwrap() = true;
+        assert_eq!(guard.hide(), Err(TaskbarError::Refused));
         assert_eq!(api.now(), Some(false));
         assert!(store.read().is_none());
         assert!(!guard.is_active());
     }
 
     #[test]
-    fn leaves_an_auto_hide_taskbar_alone_and_restores_nothing() {
-        let (guard, api, store) = guard(Some(true));
-        assert_eq!(guard.hide(), Ok(HideOutcome::AlreadyOn));
-        assert!(store.read().is_none());
-        assert_eq!(guard.restore(), Ok(()));
-        assert_eq!(api.now(), Some(true));
-        assert!(api.calls.lock().unwrap().is_empty());
+    fn restore_shows_the_windows_before_it_touches_auto_hide() {
+        let (guard, api, store) = guard(Some(false));
+        guard.hide().unwrap();
+        *api.refuse_set.lock().unwrap() = true;
+        assert_eq!(guard.restore(), Err(TaskbarError::Refused));
+        assert!(!*api.hidden.lock().unwrap(), "the taskbar is visible again");
+        assert!(store.read().is_some(), "the marker stays for another try");
     }
 
     #[test]
@@ -366,8 +476,19 @@ mod tests {
         let (guard, api, _) = guard(Some(false));
         guard.hide().unwrap();
         *api.state.lock().unwrap() = Some(false); // the new taskbar forgot it
+        *api.hidden.lock().unwrap() = false; // and it is a new, visible window
         assert_eq!(guard.reapply(), Ok(()));
         assert_eq!(api.now(), Some(true));
+        assert!(*api.hidden.lock().unwrap());
+    }
+
+    #[test]
+    fn explorer_restart_with_auto_hide_kept_still_hides_the_new_window() {
+        let (guard, api, _) = guard(Some(true));
+        guard.hide().unwrap();
+        *api.hidden.lock().unwrap() = false;
+        assert_eq!(guard.reapply(), Ok(()));
+        assert!(*api.hidden.lock().unwrap());
     }
 
     #[test]

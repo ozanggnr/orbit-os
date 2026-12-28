@@ -36,6 +36,25 @@ test.describe('shell', () => {
     await expectOnce(page, 'shell_open_overlay');
   });
 
+  test('a right-click on the orbit opens the Orbit menu, copies nothing, and Esc closes it', async ({ page }) => {
+    await installMockIpc(page, { planets: FIXTURE_PLANETS, shell: { windowMode: 'desktop-bottom' } });
+    await page.goto('/');
+    await page.evaluate(() => {
+      (window as unknown as { __clipboardWrites: number }).__clipboardWrites = 0;
+      document.addEventListener('copy', () => {
+        (window as unknown as { __clipboardWrites: number }).__clipboardWrites += 1;
+      });
+    });
+    await page.locator('[data-orbit-host]').click({ button: 'right', position: { x: 4, y: 4 } });
+    const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem')).toHaveText(['Add app', 'Settings']);
+    expect(await page.evaluate(() => (window as unknown as { __clipboardWrites: number }).__clipboardWrites)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    expect(await countOf(page, 'shell_open_overlay')).toBe(0);
+  });
+
   test('the safe mode banner names the reason and its actions reach Rust', async ({ page }) => {
     await installMockIpc(page, { planets: [], shell: { safeMode: 'crashLoop' } });
     await page.goto('/');

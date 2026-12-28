@@ -3,9 +3,12 @@
 mod apps;
 mod com;
 pub mod controls;
+mod discovery;
 pub mod media;
+mod registry;
 pub mod stats;
 pub mod system;
+mod system_sources;
 mod terminal;
 pub mod timezone;
 pub mod toast;

@@ -124,6 +124,7 @@ pub fn taskbar_facts() -> TaskbarFacts {
         }
     };
     TaskbarFacts {
+        is_hidden: crate::shell::taskbar_win::primary_is_hidden(),
         auto_hide,
         edge,
         rect: if ok {

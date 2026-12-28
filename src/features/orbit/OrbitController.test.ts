@@ -224,6 +224,19 @@ describe('pointer', () => {
     controller.click(-50, -50);
     expect(intents).toEqual([{ type: 'activate', planetId: first.id }, { type: 'openOverlay' }]);
   });
+
+  it('routes a right-click to the menu of the planet under it, or to the menu of empty space, and never activates', () => {
+    const { controller, intents } = setup();
+    controller.tick();
+    const first = sceneOf(controller).planets[0];
+    if (first === undefined) throw new Error('no planet');
+    controller.contextMenu(first.x, first.y);
+    controller.contextMenu(-50, -40);
+    expect(intents).toEqual([
+      { type: 'openActionMenu', planetId: first.id },
+      { type: 'openEmptyMenu', x: -50, y: -40 },
+    ]);
+  });
 });
 
 describe('keyboard (PLAN §1.6)', () => {

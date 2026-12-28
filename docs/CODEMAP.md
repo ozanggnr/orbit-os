@@ -14,7 +14,7 @@ Find the file to open for a change. Paths are relative to the repo root. `pnpm c
 | Which planets land on which ring | `src/layout/unified.ts` | main |
 | Frame tiers and the ticker | `src/engine/tiers.ts`, `src/renderer/ticker.ts` | main |
 | Favorites labels | `src/features/orbit/FavoriteLabels.tsx`, `src/features/orbit/labelLayout.ts` | main |
-| Planet context menu | `src/features/orbit/OrbitActionMenu.tsx` | main |
+| Planet and empty-space right-click menus (rows, guard against the native menu) | `src/features/orbit/OrbitActionMenu.tsx`, `src/features/orbit/OrbitEmptyMenu.tsx`, `src/features/orbit/orbitContextMenu.ts`, `src/ui/contextMenuGuard.ts` | main |
 | Orbit wiring (scene, renderer, input) | `src/features/orbit/useOrbitRuntime.ts`, `src/features/orbit/OrbitController.ts` | main |
 | Command palette | `src/features/palette/PaletteView.tsx` | main |
 | Island tabs (agenda, notes, todos, search) | `src/features/island/tabs/` | island |
@@ -93,6 +93,7 @@ Find the file to open for a change. Paths are relative to the repo root. `pnpm c
 | WebView2 failure policy and wiring | `src-tauri/src/shell/watchdog.rs`, `src-tauri/src/shell/watchdog_runtime.rs` | core |
 | Locked or sleeping session policy | `src-tauri/src/shell/session.rs` | core |
 | Log file and rotation | `src-tauri/src/logging.rs` | core |
+| Windows app discovery (Start Menu, apps folder, registered paths, uninstall entries, per-user programs) | `src-tauri/src/platform/windows/discovery.rs`, `src-tauri/src/platform/windows/system_sources.rs`, `src-tauri/src/platform/windows/registry.rs`, `src-tauri/src/platform/windows/apps.rs` | core |
 | Linux apps, icons, links, terminal (`.desktop` parsing) | `src-tauri/src/platform/desktop_entry.rs`, `src-tauri/src/platform/linux/apps.rs`, `src-tauri/src/platform/linux/opener.rs`, `src-tauri/src/platform/linux/terminal.rs` | core |
 | Linux display backend (XWayland default) and window | `src-tauri/src/platform/linux/backend.rs`, `src-tauri/src/shell/desktop_linux.rs` | core |
 | Linux Secret Service tokens | `src-tauri/src/secrets_linux.rs` | core |

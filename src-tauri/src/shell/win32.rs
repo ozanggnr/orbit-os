@@ -713,6 +713,22 @@ pub fn reload_webview(controller: &ICoreWebView2Controller) -> Result<(), Deskto
     }
 }
 
+/// Turns the browser's own right-click menu (copy image, save image as, and so on) on or off for this webview.
+/// Main thread only.
+pub fn set_default_context_menus(
+    controller: &ICoreWebView2Controller,
+    is_enabled: bool,
+) -> Result<(), DesktopError> {
+    // SAFETY: the controller is alive for this call, and this is the thread that created it.
+    unsafe {
+        controller
+            .CoreWebView2()
+            .and_then(|webview| webview.Settings())
+            .and_then(|settings| settings.SetAreDefaultContextMenusEnabled(is_enabled))
+            .map_err(system_error)
+    }
+}
+
 fn on_suspended() -> ICoreWebView2TrySuspendCompletedHandler {
     TrySuspendCompletedHandler::create(Box::new(|result, is_suspended| {
         tracing::info!(is_suspended, is_ok = result.is_ok(), "webview suspend");
